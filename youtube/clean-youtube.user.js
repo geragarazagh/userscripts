@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Clean YouTube
 // @namespace    https://github.com/geragarazagh/userscripts
-// @version      1.2.0
+// @version      1.3.0
 // @description  Removes recommendations, Shorts, promos, AI clutter, and duplicate controls on desktop and mobile YouTube.
 // @author       Herman Harazha
 // @license      MIT
@@ -28,6 +28,17 @@
 
     const CSS = `
 /* ── Cold-load dark background, skeletons & avatar loading flash ─────────── */
+@media (prefers-color-scheme: dark) {
+    html,
+    body,
+    ytd-app,
+    ytd-masthead.shell,
+    ytm-app {
+        background-color: #0f0f0f !important;
+        color-scheme: dark !important;
+    }
+}
+
 html[dark],
 html[dark] body,
 html[dark] ytd-masthead.shell {
@@ -124,6 +135,43 @@ player-fullscreen-controls [class*="related" i],
 player-fullscreen-controls [class*="more-videos" i],
 .fullscreen-more-videos-endpoint {
     display: none !important;
+}
+
+/* Tube Cleaner overlay: hide Audio, Theater and SB badge (SponsorBlock keeps skipping silently; Siri kept) */
+.wblock-tc-audio-button,
+.wblock-tc-theater-button,
+.wblock-tc-sponsor-button {
+    display: none !important;
+}
+
+/* Style Tube Cleaner quality selector to match native Safari translucent glass pills */
+.wblock-tc-quality-button {
+    background: rgba(28, 28, 30, 0.56) !important;
+    -webkit-backdrop-filter: blur(20px) saturate(180%) !important;
+    backdrop-filter: blur(20px) saturate(180%) !important;
+    border: 1px solid rgba(255, 255, 255, 0.14) !important;
+    border-radius: 9999px !important;
+    color: rgba(255, 255, 255, 0.92) !important;
+    font-family: -apple-system, BlinkMacSystemFont, sans-serif !important;
+    font-size: 12px !important;
+    font-weight: 500 !important;
+    line-height: 1.2 !important;
+    padding: 5px 11px !important;
+    transition: background 0.15s ease !important;
+}
+
+.wblock-tc-quality-button:hover {
+    background: rgba(54, 54, 58, 0.72) !important;
+}
+
+.wblock-tc-quality-menu {
+    background: rgba(28, 28, 30, 0.84) !important;
+    -webkit-backdrop-filter: blur(24px) saturate(180%) !important;
+    backdrop-filter: blur(24px) saturate(180%) !important;
+    border: 1px solid rgba(255, 255, 255, 0.14) !important;
+    border-radius: 12px !important;
+    font-family: -apple-system, BlinkMacSystemFont, sans-serif !important;
+    box-shadow: 0 8px 28px rgba(0, 0, 0, 0.45) !important;
 }
 
 /* ── Player overlays, endscreen & extra gear items ───────────────────────── */
@@ -227,10 +275,10 @@ ytd-guide-entry-renderer:has(a[href="/premium"]) {
     display: none !important;
 }
 
-/* ── Avatar menu (keep Google Account, Switch account, Studio, Settings) ─── */
-ytd-multi-page-menu-renderer:has(ytd-active-account-header-renderer) yt-multi-page-menu-section-renderer:not(:has(a[href^="https://myaccount.google.com/"]:not([href*="yourdata"]), a[href^="https://studio.youtube.com"], a[href="/account"], path[d^="M20 2H8a2 2 0 00-2 2v12"])),
-ytd-multi-page-menu-renderer:has(ytd-active-account-header-renderer) ytd-compact-link-renderer:not(:has(a[href^="https://myaccount.google.com/"]:not([href*="yourdata"]), a[href^="https://studio.youtube.com"], a[href="/account"], path[d^="M20 2H8a2 2 0 00-2 2v12"])),
-ytd-multi-page-menu-renderer:has(ytd-active-account-header-renderer) ytd-toggle-theme-compact-link-renderer,
+/* ── Avatar menu (keep Google Account, Switch account, Studio, Settings; preserve Switch Account submenu) ─── */
+ytd-multi-page-menu-renderer:has(ytd-active-account-header-renderer) > #container > #sections > yt-multi-page-menu-section-renderer:not(:has(a[href^="https://myaccount.google.com/"]:not([href*="yourdata"]), a[href^="https://studio.youtube.com"], a[href="/account"], path[d^="M20 2H8a2 2 0 00-2 2v12"])),
+ytd-multi-page-menu-renderer:has(ytd-active-account-header-renderer) > #container > #sections ytd-compact-link-renderer:not(:has(a[href^="https://myaccount.google.com/"]:not([href*="yourdata"]), a[href^="https://studio.youtube.com"], a[href="/account"], path[d^="M20 2H8a2 2 0 00-2 2v12"])),
+ytd-multi-page-menu-renderer:has(ytd-active-account-header-renderer) > #container > #sections ytd-toggle-theme-compact-link-renderer,
 ytd-compact-link-renderer:has(a[href*="families.youtube.com"]),
 ytd-compact-link-renderer:has(a[href^="/paid_memberships"]),
 ytd-compact-link-renderer:has(a[href^="/premium_benefits"]) {
