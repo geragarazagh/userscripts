@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Clean YouTube
 // @namespace    https://github.com/geragarazagh/userscripts
-// @version      1.3.0
+// @version      1.3.1
 // @description  Removes recommendations, Shorts, promos, AI clutter, and duplicate controls on desktop and mobile YouTube.
 // @author       Herman Harazha
 // @license      MIT
@@ -312,7 +312,13 @@ ytm-video-description-infocards-section-renderer {
 }
 
 /* ── Channels, search & playlists ────────────────────────────────────────── */
+yt-subscribe-button-view-model,
+.ytFlexibleActionsViewModelAction:has(yt-subscribe-button-view-model),
+yt-flexible-actions-view-model:has(> .ytFlexibleActionsViewModelAction:only-child > yt-subscribe-button-view-model),
+ytd-subscribe-button-renderer,
+ytm-subscribe-button-renderer,
 ytd-channel-renderer #subscribe-button,
+ytd-grid-channel-renderer #subscribe,
 ytd-about-channel-renderer #flagging-button,
 yt-tab-shape:is([tab-title="YouTube Shorts"], [tab-title="Shorts"], [tab-title="Courses"], [tab-title="Курси"], [tab-title="Курсы"], [tab-title="Posts"], [tab-title="Community"], [tab-title="Дописи"], [tab-title="Записи"], [tab-title="Сообщество"]),
 ytd-search ytd-horizontal-card-list-renderer,
