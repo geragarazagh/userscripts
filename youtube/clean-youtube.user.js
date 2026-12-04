@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Clean YouTube
 // @namespace    https://github.com/geragarazagh/userscripts
-// @version      1.1.0
+// @version      1.1.1
 // @description  Removes recommendations, Shorts, promos, AI clutter, and duplicate controls on desktop and mobile YouTube.
 // @author       Herman Harazha
 // @license      MIT
@@ -57,6 +57,13 @@ ytd-app {
 
 ytd-popup-container ytd-multi-page-menu-renderer {
     max-height: none !important;
+}
+
+/* Prevent mobile YouTube from shifting video title 48px under the player when chips are hidden */
+.related-chips-slot-wrapper,
+.related-chips-slot-wrapper.slot-open {
+    transform: none !important;
+    transition: none !important;
 }
 
 /* ── Home feed & recommendations (desktop + mobile) ──────────────────────── */
