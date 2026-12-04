@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Clean Duolingo
 // @namespace    https://github.com/geragarazagh/userscripts
-// @version      1.0.0
+// @version      1.0.1
 // @description  Keeps only the Duolingo learning path and removes sidebars, leagues, quests, Super promos, and clutter on desktop and mobile.
 // @author       Herman Harazha
 // @license      MIT
@@ -40,6 +40,7 @@
 }
 
 /* ── Center the learning path once both sidebars are gone ────────────────── */
+#root > div > div:has([data-test="home"]),
 #root > div > div > div:has(> [data-test="home"]) {
     margin-left: 0 !important;
     padding-left: 0 !important;
