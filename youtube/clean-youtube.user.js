@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Clean YouTube
 // @namespace    https://github.com/geragarazagh/userscripts
-// @version      1.0.0
+// @version      1.1.0
 // @description  Removes recommendations, Shorts, promos, AI clutter, and duplicate controls on desktop and mobile YouTube.
 // @author       Herman Harazha
 // @license      MIT
@@ -69,7 +69,18 @@ ytd-watch-flexy #related,
 ytd-watch-grid #related,
 ytd-watch-flexy #secondary:not(:has(ytd-live-chat-frame)):not(:has(ytd-engagement-panel-section-list-renderer[visibility="ENGAGEMENT_PANEL_VISIBILITY_EXPANDED"]:not([target-id="engagement-panel-ads"]))),
 ytm-item-section-renderer[section-identifier="related-items"],
-ytm-related-chip-cloud-renderer {
+ytm-single-column-watch-next-results-renderer ytm-item-section-renderer:has(ytm-video-with-context-renderer),
+ytm-single-column-watch-next-results-renderer ytm-item-section-renderer:has(yt-lockup-view-model),
+ytm-single-column-watch-next-results-renderer ytm-video-with-context-renderer,
+ytm-related-chip-cloud-renderer,
+#player-endscreen-container,
+ytm-fullscreen-related-videos-entry-point,
+ytm-related-videos-carousel,
+player-fullscreen-controls ytm-video-with-context-renderer,
+player-fullscreen-controls yt-lockup-view-model,
+player-fullscreen-controls [class*="related" i],
+player-fullscreen-controls [class*="more-videos" i],
+.fullscreen-more-videos-endpoint {
     display: none !important;
 }
 
@@ -139,7 +150,9 @@ yt-video-description-youchat-section-view-model,
 .ytSearchboxComponentAiSuggestionsContainer,
 button-view-model:has(path[d^="M1 12c6.075 0 11 4.925 11 11"]),
 yt-carousel-item-view-model:has(path[d^="M1 12c6.075 0"]),
-ytm-expandable-metadata-renderer:has(path[d^="M1 12c6.075 0 11 4.925 11 11"]) {
+ytm-expandable-metadata-renderer:has(path[d^="M1 12c6.075 0 11 4.925 11 11"]),
+ytm-engagement-panel-section-list-renderer.video-description-ep-identifier .engagement-panel-section-list-footer-wrapper:has(yt-input-composer-button-view-model),
+yt-input-composer-button-view-model {
     display: none !important;
 }
 
