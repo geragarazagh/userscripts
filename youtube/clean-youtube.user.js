@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Clean YouTube
 // @namespace    https://github.com/geragarazagh/userscripts
-// @version      1.1.1
+// @version      1.2.0
 // @description  Removes recommendations, Shorts, promos, AI clutter, and duplicate controls on desktop and mobile YouTube.
 // @author       Herman Harazha
 // @license      MIT
@@ -64,6 +64,41 @@ ytd-popup-container ytd-multi-page-menu-renderer {
 .related-chips-slot-wrapper.slot-open {
     transform: none !important;
     transition: none !important;
+}
+
+/* Make standalone Like button a complete rounded pill once Dislike is hidden */
+ytd-watch-metadata segmented-like-dislike-button-view-model like-button-view-model button,
+ytd-watch-metadata segmented-like-dislike-button-view-model like-button-view-model yt-light-shape,
+ytd-watch-metadata segmented-like-dislike-button-view-model like-button-view-model yt-light-touch-feedback-shape,
+ytd-watch-metadata segmented-like-dislike-button-view-model like-button-view-model yt-touch-feedback-shape,
+ytd-watch-metadata segmented-like-dislike-button-view-model like-button-view-model .yt-spec-touch-feedback-shape__stroke,
+ytd-watch-metadata segmented-like-dislike-button-view-model like-button-view-model .yt-spec-touch-feedback-shape__fill,
+ytm-slim-video-action-bar-renderer segmented-like-dislike-button-view-model like-button-view-model button,
+ytm-slim-video-action-bar-renderer segmented-like-dislike-button-view-model like-button-view-model yt-touch-feedback-shape,
+ytm-slim-video-action-bar-renderer segmented-like-dislike-button-view-model like-button-view-model .yt-spec-touch-feedback-shape__stroke,
+ytm-slim-video-action-bar-renderer segmented-like-dislike-button-view-model like-button-view-model .yt-spec-touch-feedback-shape__fill {
+    border-radius: 9999px !important;
+}
+
+ytd-watch-metadata segmented-like-dislike-button-view-model like-button-view-model button::after,
+ytm-slim-video-action-bar-renderer segmented-like-dislike-button-view-model like-button-view-model button::after {
+    display: none !important;
+}
+
+/* Single rounded search pill on desktop (drop duplicate right magnifier button) */
+yt-searchbox.ytSearchboxComponentDesktop .ytSearchboxComponentSearchButton {
+    display: none !important;
+}
+
+yt-searchbox.ytSearchboxComponentDesktop .ytSearchboxComponentInputBox {
+    border-radius: 40px !important;
+    border-right-width: 1px !important;
+    border-right-style: solid !important;
+    padding-right: 12px !important;
+}
+
+yt-searchbox.ytSearchboxComponentDesktop .ytSearchboxComponentInputBox:not(.ytSearchboxComponentInputBoxDark):not(.ytSearchboxComponentInputBoxHasFocus) {
+    border-right-color: rgb(198, 198, 198) !important;
 }
 
 /* ── Home feed & recommendations (desktop + mobile) ──────────────────────── */
