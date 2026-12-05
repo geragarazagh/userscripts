@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Clean YouTube
 // @namespace    https://github.com/geragarazagh/userscripts
-// @version      1.3.4
+// @version      1.3.5
 // @description  Removes recommendations, Shorts, promos, AI clutter, and duplicate controls on desktop and mobile YouTube.
 // @author       Herman Harazha
 // @license      MIT
@@ -64,6 +64,12 @@ ytd-popup-container tp-yt-iron-dropdown:has(ytd-multi-page-menu-renderer #spinne
 /* ── Layout adjustments ──────────────────────────────────────────────────── */
 ytd-app {
     --ytd-mini-guide-width: 0px !important;
+}
+
+/* Clip Ambient Mode (#cinematics, scaled 1.5x) at the viewport edge once #secondary is hidden and #primary widens */
+ytd-watch-flexy #columns,
+ytd-watch-grid #columns {
+    overflow-x: clip !important;
 }
 
 ytd-popup-container ytd-multi-page-menu-renderer {
