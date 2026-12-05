@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Clean YouTube
 // @namespace    https://github.com/geragarazagh/userscripts
-// @version      1.3.1
+// @version      1.3.2
 // @description  Removes recommendations, Shorts, promos, AI clutter, and duplicate controls on desktop and mobile YouTube.
 // @author       Herman Harazha
 // @license      MIT
@@ -335,11 +335,10 @@ yt-content-preview-image-view-model thumbnail-overlay-button-view-model {
 /* ── Mobile bottom bar, menus & settings ─────────────────────────────────── */
 ytm-pivot-bar-item-renderer:has(> div.pivot-subs),
 ytm-chip-cloud-chip-renderer[chip-style="STYLE_EXPLORE_LAUNCHER_CHIP"],
-ytm-compact-link-renderer,
+:not(ytm-multi-page-menu-section-renderer) > ytm-compact-link-renderer,
 ytm-button-renderer:has(a[href^="/select_site"]),
 bottom-sheet-container ytm-menu-item:not(:has(path)):not(:has(a[href="/select_site"])),
 yt-flexible-actions-view-model button-view-model:has(path[d^="M12 23c6.075 0 11-4.925"]),
-yt-flexible-actions-view-model:has(a[href*="myaccount.google.com"]),
 yt-flexible-actions-view-model:has(path[d^="M15.293 3.293"]) button-view-model:has(path[d^="M12 3a1 1 0 00-1 1v7H4"]),
 yt-list-item-view-model:has(a[href*="studio.youtube.com"]),
 yt-list-item-view-model:has(a[href="/feed/history"]),
