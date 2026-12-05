@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Clean YouTube
 // @namespace    https://github.com/geragarazagh/userscripts
-// @version      1.3.3
+// @version      1.3.4
 // @description  Removes recommendations, Shorts, promos, AI clutter, and duplicate controls on desktop and mobile YouTube.
 // @author       Herman Harazha
 // @license      MIT

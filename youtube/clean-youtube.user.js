@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Clean YouTube
 // @namespace    https://github.com/geragarazagh/userscripts
-// @version      1.3.3
+// @version      1.3.4
 // @description  Removes recommendations, Shorts, promos, AI clutter, and duplicate controls on desktop and mobile YouTube.
 // @author       Herman Harazha
 // @license      MIT
@@ -110,6 +110,11 @@ yt-searchbox.ytSearchboxComponentDesktop .ytSearchboxComponentInputBox {
 
 yt-searchbox.ytSearchboxComponentDesktop .ytSearchboxComponentInputBox:not(.ytSearchboxComponentInputBoxDark):not(.ytSearchboxComponentInputBoxHasFocus) {
     border-right-color: rgb(198, 198, 198) !important;
+}
+
+/* Stretch mobile search pill to the right edge with 12px margin matching the left back-arrow inset */
+yt-searchbox.ytSearchboxComponentMweb .ytSearchboxComponentSearchButton {
+    margin-right: 12px !important;
 }
 
 /* ── Home feed & recommendations (desktop + mobile) ──────────────────────── */
@@ -226,6 +231,8 @@ ytd-notification-topbar-button-renderer,
 ytd-masthead #end #buttons > ytd-button-renderer,
 yt-searchbox [client-ve-type="307188"],
 yt-searchbox:has(input[name="search_query"]:placeholder-shown) .ytSearchboxComponentSuggestionsContainer,
+.ytSearchboxComponentVoiceSearchWrapper,
+.searchbox-voice-search-wrapper,
 ytm-button-renderer:has(path[d^="M18.063 14.5a1"]),
 a[href*="mweb_to_native"] {
     display: none !important;
