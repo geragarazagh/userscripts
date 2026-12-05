@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Clean YouTube
 // @namespace    https://github.com/geragarazagh/userscripts
-// @version      1.3.2
+// @version      1.3.3
 // @description  Removes recommendations, Shorts, promos, AI clutter, and duplicate controls on desktop and mobile YouTube.
 // @author       Herman Harazha
 // @license      MIT
@@ -137,41 +137,13 @@ player-fullscreen-controls [class*="more-videos" i],
     display: none !important;
 }
 
-/* Tube Cleaner overlay: hide Audio, Theater and SB badge (SponsorBlock keeps skipping silently; Siri kept) */
+/* Tube Cleaner overlay: hide Audio, Theater, SB badge and Quality selector (SponsorBlock keeps skipping silently; Siri kept) */
 .wblock-tc-audio-button,
 .wblock-tc-theater-button,
-.wblock-tc-sponsor-button {
-    display: none !important;
-}
-
-/* Style Tube Cleaner quality selector to match native Safari translucent glass pills */
-.wblock-tc-quality-button {
-    background: rgba(28, 28, 30, 0.56) !important;
-    -webkit-backdrop-filter: blur(20px) saturate(180%) !important;
-    backdrop-filter: blur(20px) saturate(180%) !important;
-    border: 1px solid rgba(255, 255, 255, 0.14) !important;
-    border-radius: 9999px !important;
-    color: rgba(255, 255, 255, 0.92) !important;
-    font-family: -apple-system, BlinkMacSystemFont, sans-serif !important;
-    font-size: 12px !important;
-    font-weight: 500 !important;
-    line-height: 1.2 !important;
-    padding: 5px 11px !important;
-    transition: background 0.15s ease !important;
-}
-
-.wblock-tc-quality-button:hover {
-    background: rgba(54, 54, 58, 0.72) !important;
-}
-
+.wblock-tc-sponsor-button,
+.wblock-tc-quality-button,
 .wblock-tc-quality-menu {
-    background: rgba(28, 28, 30, 0.84) !important;
-    -webkit-backdrop-filter: blur(24px) saturate(180%) !important;
-    backdrop-filter: blur(24px) saturate(180%) !important;
-    border: 1px solid rgba(255, 255, 255, 0.14) !important;
-    border-radius: 12px !important;
-    font-family: -apple-system, BlinkMacSystemFont, sans-serif !important;
-    box-shadow: 0 8px 28px rgba(0, 0, 0, 0.45) !important;
+    display: none !important;
 }
 
 /* ── Player overlays, endscreen & extra gear items ───────────────────────── */
