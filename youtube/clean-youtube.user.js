@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Clean YouTube
 // @namespace    https://github.com/geragarazagh/userscripts
-// @version      1.3.6
+// @version      1.3.7
 // @description  Removes recommendations, Shorts, promos, AI clutter, and duplicate controls on desktop and mobile YouTube.
 // @author       Herman Harazha
 // @license      MIT
@@ -64,6 +64,11 @@ ytd-popup-container tp-yt-iron-dropdown:has(ytd-multi-page-menu-renderer #spinne
 /* ── Layout adjustments ──────────────────────────────────────────────────── */
 ytd-app {
     --ytd-mini-guide-width: 0px !important;
+}
+
+/* Remove hardcoded 72px mini-guide offset on fixed playlist headers once the mini-guide is hidden */
+ytd-browse[page-subtype="playlist"][mini-guide-visible] ytd-playlist-header-renderer {
+    left: 0 !important;
 }
 
 /* Clip Ambient Mode (#cinematics, scaled 1.5x) at the viewport edge once #secondary is hidden and #primary widens */
@@ -131,7 +136,7 @@ ytm-rich-item-renderer:has(> .feed-nudge-wrapper),
 #below #related,
 ytd-watch-flexy #related,
 ytd-watch-grid #related,
-ytd-watch-flexy #secondary:not(:has(ytd-live-chat-frame)):not(:has(ytd-engagement-panel-section-list-renderer[visibility="ENGAGEMENT_PANEL_VISIBILITY_EXPANDED"]:not([target-id="engagement-panel-ads"]))),
+ytd-watch-flexy #secondary:not(:has(ytd-live-chat-frame)):not(:has(ytd-playlist-panel-renderer:not([hidden]))):not(:has(ytd-engagement-panel-section-list-renderer[visibility="ENGAGEMENT_PANEL_VISIBILITY_EXPANDED"]:not([target-id="engagement-panel-ads"]))),
 ytm-item-section-renderer[section-identifier="related-items"],
 ytm-single-column-watch-next-results-renderer ytm-item-section-renderer:has(ytm-video-with-context-renderer),
 ytm-single-column-watch-next-results-renderer ytm-item-section-renderer:has(yt-lockup-view-model),
@@ -167,6 +172,7 @@ player-fullscreen-controls [class*="more-videos" i],
 .ytp-cards-button,
 .ytp-cards-teaser,
 .ytp-ce-element,
+.ytp-ce-hide-button-container,
 .ytp-suggested-action,
 ytd-watch-flexy:has(ytd-playlist-panel-renderer[hidden]) .ytp-next-button,
 .ytp-autonav-toggle,
