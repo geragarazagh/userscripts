@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Clean YouTube
 // @namespace    https://github.com/geragarazagh/userscripts
-// @version      1.3.5
+// @version      1.3.6
 // @description  Removes recommendations, Shorts, promos, AI clutter, and duplicate controls on desktop and mobile YouTube.
 // @author       Herman Harazha
 // @license      MIT
@@ -148,7 +148,7 @@ player-fullscreen-controls [class*="more-videos" i],
     display: none !important;
 }
 
-/* Tube Cleaner overlay: hide Audio, Theater, SB badge and Quality selector (SponsorBlock keeps skipping silently; Siri kept) */
+/* Tube Cleaner overlay: hide Audio, Theater, SB badge and Quality selector (SponsorBlock keeps skipping silently) */
 .wblock-tc-audio-button,
 .wblock-tc-theater-button,
 .wblock-tc-sponsor-button,
@@ -169,10 +169,18 @@ player-fullscreen-controls [class*="more-videos" i],
 .ytp-ce-element,
 .ytp-suggested-action,
 ytd-watch-flexy:has(ytd-playlist-panel-renderer[hidden]) .ytp-next-button,
+.ytp-autonav-toggle,
+.ytp-autonav-toggle-button-container,
+.ytm-autonav-toggle-button-container,
+.ytp-size-button,
 .ytp-settings-menu .ytp-menuitem.ytp-drc-menu-item,
 .ytp-settings-menu .ytp-menuitem:has(path[d^="M11.48 2.14 3.91 6.68"]),
 .ytp-settings-menu .ytp-menuitem:has(path[d^="M12 .5C11.73 .5 11.48 .60"]),
 .ytp-settings-menu .ytp-menuitem:has(path[d^="M9.65 6.00L9.5 6H2.5"]),
+.ytp-settings-menu .ytp-menuitem:has(path[d^="M12.33 1.00C12.22 1.00"]),
+.ytp-settings-menu .ytp-menuitem:has(path[d^="M16.67,4.31C19.3,5.92"]),
+player-settings-menu yt-list-item-view-model:has(path[d^="M12.33 1.00C12.22 1.00"]),
+player-settings-menu yt-list-item-view-model:has(path[d^="M16.67,4.31C19.3,5.92"]),
 cinematic-setting-component,
 stable-volume-toggle,
 player-settings-menu > yt-list-item-view-model:nth-last-child(-1n+2) {
