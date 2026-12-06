@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Clean TikTok
 // @namespace    https://github.com/geragarazagh/userscripts
-// @version      1.0.0
+// @version      1.0.1
 // @description  Removes TikTok sidebar clutter (Explore, Friends, Short dramas, LIVE, Messages, Activity, Get Coins/App, footer), Promote post, You may like recommendations, badges, and mobile Open-in-App nags.
 // @author       Herman Harazha
 // @license      MIT
@@ -27,7 +27,7 @@
     const STYLE_ID = 'gh-clean-tiktok-style';
 
     const CSS = `
-/* ── Desktop left sidebar: keep Logo, Search, For You, Following, Upload, Profile, More ── */
+/* ── Desktop left sidebar: keep Logo, Search, For You, Following, Upload, Profile, More, Following accounts ── */
 [data-gh-tt-hide="1"],
 [class*="DivMainNavContainer"] > div:has([data-e2e="nav-explore"]),
 [class*="DivMainNavContainer"] > div:has([data-e2e="nav-friends"]),
@@ -45,7 +45,6 @@
 [class*="DivRedDotContainer"],
 [class*="SupBadge"],
 .TUXAlertBadgeDot,
-[class*="DivUserContainer"]:has([data-e2e="following-accounts"]),
 [class*="SubMainNavFooterContainer"],
 [class*="DivFooterContainer"]:has([data-e2e="copyright"]),
 [data-e2e="side-nav-utilities"],

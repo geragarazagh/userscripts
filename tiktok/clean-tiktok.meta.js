@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Clean TikTok
 // @namespace    https://github.com/geragarazagh/userscripts
-// @version      1.0.0
+// @version      1.0.1
 // @description  Removes TikTok sidebar clutter (Explore, Friends, Short dramas, LIVE, Messages, Activity, Get Coins/App, footer), Promote post, You may like recommendations, badges, and mobile Open-in-App nags.
 // @author       Herman Harazha
 // @license      MIT
