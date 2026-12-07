@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Clean YouTube
 // @namespace    https://github.com/geragarazagh/userscripts
-// @version      1.3.9
+// @version      1.3.10
 // @description  Removes recommendations, Shorts, promos, AI clutter, and duplicate controls on desktop and mobile YouTube.
 // @author       Herman Harazha
 // @license      MIT
@@ -180,6 +180,9 @@ ytd-watch-flexy:has(ytd-playlist-panel-renderer[hidden]) .ytp-next-button,
 .ytm-autonav-toggle-button-container,
 .ytp-size-button,
 .ytp-airplay-button,
+.ytp-speedmaster-overlay,
+.player-speedmaster-overlay,
+[class*="speedmaster"],
 .ytp-settings-menu .ytp-menuitem.ytp-drc-menu-item,
 .ytp-settings-menu .ytp-menuitem:has(path[d^="M11.48 2.14 3.91 6.68"]),
 .ytp-settings-menu .ytp-menuitem:has(path[d^="M12 .5C11.73 .5 11.48 .60"]),
@@ -234,6 +237,8 @@ ytm-compact-link-renderer:has(> a[href="/premium"]),
 #video-summary,
 #expandable-metadata:has(path[d^="M480-80q0-83-31.5-156T363-363"]),
 yt-button-view-model:has(path[d^="M480-80q0-83-31.5-156T363-363"]),
+button-view-model:has(path[d^="M480-80q0-83-31.5-156T363-363"]),
+.you-chat-entrypoint-button,
 yt-video-description-youchat-section-view-model,
 .ytSearchboxComponentAiSuggestionsContainer,
 button-view-model:has(path[d^="M1 12c6.075 0 11 4.925 11 11"]),
@@ -292,6 +297,7 @@ ytd-watch-metadata dislike-button-view-model,
 ytd-watch-metadata ytd-menu-renderer:has(#top-level-buttons-computed yt-button-view-model path[d^="M10 3.158V7.51"]):has(#flexible-item-buttons yt-button-view-model path[d^="M19 2H5a2"]) > yt-button-shape,
 yt-share-panel-header-renderer #community-post,
 yt-share-target-renderer:not(:has(path[d^="m21.41,23.29l"])),
+yt-third-party-share-target-section-renderer :is(#scroll-button-back, #scroll-button-forward),
 ytd-comment-view-model #action-menu,
 ytd-comment-view-model #dislike-button,
 ytd-macro-markers-info-item-renderer #menu,
@@ -379,4 +385,183 @@ ytm-subscription-products-setting-category-entry-renderer {
         observer.observe(document.documentElement, { childList: true });
     }
     document.addEventListener('DOMContentLoaded', ensureStyle, { once: true });
+
+    // Disable YouTube hold-for-2x speed (mouse hold, Spacebar hold, and mobile touch hold)
+    const PLAYER_CONTROL_SELECTOR = [
+        '.ytp-chrome-top',
+        '.ytp-chrome-bottom',
+        '.ytp-popup',
+        '.ytp-settings-menu',
+        '.ytp-contextmenu',
+        '.ytp-fullscreen-quick-actions',
+        'yt-player-quick-action-buttons',
+        '.ytp-cards-teaser',
+        '.ytp-ce-element',
+        '.ytp-paid-content-overlay',
+        '.ytp-scrubber-container',
+        '.ytp-progress-bar-container',
+        '.ytp-volume-panel',
+        'ytm-custom-control',
+        'button',
+        'a',
+        'input',
+        'select',
+        'textarea',
+        '[role="button"]',
+        '[role="slider"]',
+        '[role="menuitem"]',
+    ].join(', ');
+
+    function getDeepActiveElement() {
+        let el = document.activeElement;
+        while (el && el.shadowRoot && el.shadowRoot.activeElement) {
+            el = el.shadowRoot.activeElement;
+        }
+        return el;
+    }
+
+    function isEditableOrControl(el) {
+        if (!el) return false;
+        if (el.isContentEditable) return true;
+        const tag = el.tagName;
+        if (
+            tag === 'INPUT' ||
+            tag === 'TEXTAREA' ||
+            tag === 'SELECT' ||
+            tag === 'BUTTON' ||
+            tag === 'A'
+        ) {
+            return true;
+        }
+        const role = el.getAttribute && el.getAttribute('role');
+        if (
+            role === 'textbox' ||
+            role === 'searchbox' ||
+            role === 'combobox' ||
+            role === 'button' ||
+            role === 'slider' ||
+            role === 'menuitem' ||
+            role === 'checkbox' ||
+            role === 'switch' ||
+            role === 'tab' ||
+            role === 'option'
+        ) {
+            return true;
+        }
+        return false;
+    }
+
+    function getActivePlayerVideo() {
+        const video = document.querySelector('#movie_player video, .html5-video-player video');
+        if (!video || video.readyState === 0 || video.offsetWidth === 0) return null;
+        return video;
+    }
+
+    // Desktop mouse hold: stop mousedown on video surface before YouTube starts its 2x timer
+    // (click and dblclick still fire natively for play/pause and fullscreen)
+    window.addEventListener(
+        'mousedown',
+        (event) => {
+            if (event.button !== 0) return;
+            const target = event.target;
+            if (!target || !target.closest) return;
+            const player = target.closest('#movie_player, .html5-video-player');
+            if (!player) return;
+            if (target.closest(PLAYER_CONTROL_SELECTOR)) return;
+
+            const openPopup = player.querySelector('.ytp-settings-menu, .ytp-contextmenu');
+            if (openPopup && openPopup.offsetWidth > 0) return;
+
+            event.stopImmediatePropagation();
+        },
+        true
+    );
+
+    // Desktop Spacebar hold: handle play/pause on initial keydown and block repeat/keyup
+    function shouldHandleSpace(event) {
+        if (event.code !== 'Space' && event.key !== ' ') return false;
+        if (event.ctrlKey || event.altKey || event.metaKey || event.shiftKey) return false;
+        if (isEditableOrControl(getDeepActiveElement())) return false;
+        return getActivePlayerVideo() !== null;
+    }
+
+    window.addEventListener(
+        'keydown',
+        (event) => {
+            if (!shouldHandleSpace(event)) return;
+            const video = getActivePlayerVideo();
+            if (!video) return;
+            event.preventDefault();
+            event.stopImmediatePropagation();
+            if (!event.repeat) {
+                if (video.paused) {
+                    video.play().catch(() => {});
+                } else {
+                    video.pause();
+                }
+            }
+        },
+        true
+    );
+
+    window.addEventListener(
+        'keyup',
+        (event) => {
+            if (!shouldHandleSpace(event)) return;
+            event.preventDefault();
+            event.stopImmediatePropagation();
+        },
+        true
+    );
+
+    // Mobile touch hold: preserve native tap/swipe gestures while reverting speedmaster rate changes
+    let touchHoldActive = false;
+    let touchHoldTimer = 0;
+    let preHoldRate = 1;
+    let restoringRate = false;
+
+    window.addEventListener(
+        'touchstart',
+        (event) => {
+            const target = event.target;
+            if (!target || !target.closest) return;
+            if (!target.closest('#movie_player, .html5-video-player, #player-container-id')) return;
+            if (target.closest('player-settings-menu, bottom-sheet-container, .ytp-settings-menu')) return;
+            const video = getActivePlayerVideo();
+            if (!video) return;
+
+            clearTimeout(touchHoldTimer);
+            preHoldRate = video.playbackRate;
+            touchHoldActive = true;
+        },
+        true
+    );
+
+    function endTouchHold() {
+        if (!touchHoldActive) return;
+        clearTimeout(touchHoldTimer);
+        touchHoldTimer = setTimeout(() => {
+            touchHoldActive = false;
+        }, 250);
+    }
+
+    window.addEventListener('touchend', endTouchHold, true);
+    window.addEventListener('touchcancel', endTouchHold, true);
+
+    document.addEventListener(
+        'ratechange',
+        (event) => {
+            if (!touchHoldActive || restoringRate) return;
+            const video = event.target;
+            if (!video || video.tagName !== 'VIDEO') return;
+            if (Math.abs(video.playbackRate - preHoldRate) > 0.01) {
+                restoringRate = true;
+                try {
+                    video.playbackRate = preHoldRate;
+                } catch (_) {}
+                restoringRate = false;
+            }
+        },
+        true
+    );
 })();
