@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Clean YouTube
 // @namespace    https://github.com/geragarazagh/userscripts
-// @version      1.3.7
+// @version      1.3.8
 // @description  Removes recommendations, Shorts, promos, AI clutter, and duplicate controls on desktop and mobile YouTube.
 // @author       Herman Harazha
 // @license      MIT
@@ -179,6 +179,8 @@ ytd-watch-flexy:has(ytd-playlist-panel-renderer[hidden]) .ytp-next-button,
 .ytp-autonav-toggle-button-container,
 .ytm-autonav-toggle-button-container,
 .ytp-size-button,
+.ytp-airplay-button,
+#player-control-overlay button[aria-label="AirPlay"],
 .ytp-settings-menu .ytp-menuitem.ytp-drc-menu-item,
 .ytp-settings-menu .ytp-menuitem:has(path[d^="M11.48 2.14 3.91 6.68"]),
 .ytp-settings-menu .ytp-menuitem:has(path[d^="M12 .5C11.73 .5 11.48 .60"]),
