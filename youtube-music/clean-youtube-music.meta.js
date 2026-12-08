@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Clean YouTube Music
 // @namespace    https://github.com/geragarazagh/userscripts
-// @version      1.0.0
+// @version      1.1.0
 // @description  Opens YouTube Music directly on Library and removes recommendations, mixes, downloads, and clutter on desktop and mobile.
 // @author       Herman Harazha
 // @license      MIT

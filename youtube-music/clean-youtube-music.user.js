@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Clean YouTube Music
 // @namespace    https://github.com/geragarazagh/userscripts
-// @version      1.0.0
+// @version      1.1.0
 // @description  Opens YouTube Music directly on Library and removes recommendations, mixes, downloads, and clutter on desktop and mobile.
 // @author       Herman Harazha
 // @license      MIT
@@ -114,11 +114,21 @@ ytmusic-unified-share-panel-renderer yt-third-party-share-target-section-rendere
     display: none !important;
 }
 
-/* ── Context menus (mixes, downloads, pins, stats, report, not interested) ─ */
+/* ── Context menus (mixes, queue, library, downloads, pins, stats, delete) ─ */
 ytmusic-menu-service-item-download-renderer,
 ytmusic-menu-navigation-item-renderer:has(path[d^="M13.5 2.249a3 3 0 00-2.435"]),
 ytmusic-menu-navigation-item-renderer:has(path[d^="M3.166 3.161a.75.75 0 011."]),
-ytmusic-menu-popup-renderer #items:has(> ytmusic-menu-navigation-item-renderer path[d^="m11.47 2.47-7.75 7.75"]) > ytmusic-menu-navigation-item-renderer:has(path[d^="M14.25 11.25A.75.75 0 0115"]),
+ytmusic-menu-service-item-renderer:has(path[d^="M6 2.86V5H3a1 1 0 00-1 1v12a1 1 0 102 0V"]),
+ytmusic-menu-service-item-renderer:has(path[d^="M21 6.998a1 1 0 100-2H9a1 1 0 000 2h12ZM"]),
+ytmusic-toggle-menu-service-item-renderer:has(path[d^="M14.25 1.5H3.75A1.5 1.5 0 002.25 3v12.66"]),
+ytmusic-menu-popup-renderer #items:has(
+    > ytmusic-menu-navigation-item-renderer path[d^="m11.47 2.47-7.75 7.75"],
+    > ytmusic-menu-service-item-renderer path[d^="M8.25 1.5a6.75 6.75 0 104.232"]
+) > :is(ytmusic-menu-navigation-item-renderer, ytmusic-menu-service-item-renderer):has(
+    path[d^="M14.25 11.25A.75.75 0 0115"],
+    path[d^="M14.25 2.25h-3V1.5a.75.75 0 00"],
+    path[d^="M19 3h-4V2a1 1 0 00-1-1h-4a1"]
+),
 ytmusic-menu-service-item-renderer:has(path[d^="M15.153 1.508 15 1.5H3A1.5"]),
 ytmusic-menu-service-item-renderer:has(path[d^="M9 .75a8.25 8.25 0 100 16.5A8.25 8.25 0 009 .75Zm0 1.5a6.75 6.75 0 016.185"]),
 ytmusic-menu-service-item-renderer:has(path[d^="m3 2.25-.11.055c-.392.196-"]),
