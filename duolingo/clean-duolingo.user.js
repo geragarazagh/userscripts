@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Clean Duolingo
 // @namespace    https://github.com/geragarazagh/userscripts
-// @version      1.1.0
+// @version      1.2.0
 // @description  Keeps only the Duolingo learning path and active lessons: removes sidebars, leagues, quests, Super promos, mid-lesson cheerleading, and post-lesson celebration dialogs (keeping unit completion).
 // @author       Herman Harazha
 // @license      MIT
@@ -38,6 +38,13 @@
 #root div:has(> [data-test="streak-menu"]):not(:has([data-test="skill-path"])),
 [data-test="footer-links"],
 [data-test="intro-popover"] {
+    display: none !important;
+}
+
+/* ── Mobile web: bottom tab bar and the «use the app» sheet (a portal outside #root, its link goes to adj.st) ─ */
+nav:has(> div > a[href="/learn"]),
+body > div:has(a[href*="adj.st"]),
+[data-test="drawer-backdrop"] {
     display: none !important;
 }
 
@@ -155,6 +162,7 @@ html[${SKIPPING_ATTR}] #overlays {
             return false;
         }
         lastClickAt = now;
+        el.setAttribute('data-gh-duo-pressed', '');
         el.click();
         scheduleRecheck(CLICK_COOLDOWN_MS + 15);
         return true;
@@ -172,6 +180,13 @@ html[${SKIPPING_ATTR}] #overlays {
         for (const sel of DISMISS_SELECTORS) {
             const btn = document.querySelector(sel);
             if (isClickableButton(btn)) return btn;
+        }
+        // Mobile web «use the app» sheet: press its «continue in the browser» button (the button beside the app link),
+        // so the site records the choice; CSS already keeps the sheet out of sight.
+        const appLink = document.querySelector('a[href*="adj.st"]');
+        const stay = appLink && appLink.parentElement && appLink.parentElement.querySelector('button');
+        if (stay && !stay.hasAttribute('data-gh-duo-pressed')) {
+            return stay; // pressed once per sheet (safeClick marks it): it is hidden, so «clickable» cannot tell
         }
         return null;
     }

@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Clean YouTube
 // @namespace    https://github.com/geragarazagh/userscripts
-// @version      1.3.11
+// @version      1.3.12
 // @description  Removes recommendations, Shorts, promos, AI clutter, and duplicate controls on desktop and mobile YouTube.
 // @author       Herman Harazha
 // @license      MIT
@@ -257,6 +257,12 @@ yt-compactify-video-action-bar-view-model button-view-model:has(path[d^="M1 12c6
     position: absolute !important;
     visibility: hidden !important;
     pointer-events: none !important;
+}
+
+/* ── No logo anywhere (his word 2026-12-14): desktop masthead, mobile top bar ── */
+ytd-masthead ytd-topbar-logo-renderer#logo,
+ytm-mobile-topbar-renderer ytm-home-logo {
+    display: none !important;
 }
 
 /* ── Header, search & top bar ────────────────────────────────────────────── */
@@ -574,4 +580,63 @@ ytm-subscription-products-setting-category-entry-renderer {
         },
         true
     );
+
+    // Share links without the «si» tracking id (his word 2026-12-14: it only tells YouTube who shared with whom; playback
+    // and the start time do not depend on it). Desktop: the Copy button copies the share panel's input, so the input is
+    // cleaned in the capture phase, before YouTube's own click handler reads it. Mobile Safari: YouTube hands the link to
+    // the iOS share sheet (navigator.share), which a content script cannot rewrite, so the Share tap is answered here
+    // with the same Web Share call and a clean youtu.be link.
+    function stripSi(url) {
+        try {
+            const u = new URL(url);
+            u.searchParams.delete('si');
+            return u.toString();
+        } catch (e) {
+            return url;
+        }
+    }
+
+    function cleanShareInput() {
+        for (const input of document.querySelectorAll('input#share-url')) {
+            if (/[?&]si=/.test(input.value)) input.value = stripSi(input.value);
+        }
+    }
+
+    function currentVideoId() {
+        const u = new URL(location.href);
+        const v = u.searchParams.get('v');
+        if (v) return v;
+        const m = u.pathname.match(/^\/(?:live|shorts)\/([\w-]{11})/);
+        return m ? m[1] : null;
+    }
+
+    document.addEventListener('click', (event) => {
+        const target = event.target;
+        if (!(target instanceof Element)) return;
+        if (target.closest('yt-copy-link-renderer, yt-share-panel-renderer, ytd-unified-share-panel-renderer')) {
+            cleanShareInput();
+            return;
+        }
+        if (location.hostname !== 'm.youtube.com' || typeof navigator.share !== 'function') return;
+        const button = target.closest('yt-compactify-video-action-bar-view-model button-view-model button, ytm-slim-video-action-bar-renderer button');
+        if (!button || !/share|поділ|подел/i.test(button.getAttribute('aria-label') || '')) return;
+        const id = currentVideoId();
+        if (!id) return;
+        event.preventDefault();
+        event.stopImmediatePropagation();
+        const title = (document.querySelector('ytm-slim-video-metadata-section-renderer h2') || {}).textContent;
+        navigator.share({ title: (title || '').trim() || undefined, url: 'https://youtu.be/' + id }).catch(() => {});
+    }, true);
+
+    // The panel's input is rewritten as soon as it shows the link too, so what he sees is what he copies; one check per
+    // frame at most, since YouTube mutates its DOM constantly.
+    let cleanQueued = false;
+    new MutationObserver(() => {
+        if (cleanQueued) return;
+        cleanQueued = true;
+        requestAnimationFrame(() => {
+            cleanQueued = false;
+            cleanShareInput();
+        });
+    }).observe(document.documentElement, { childList: true, subtree: true });
 })();

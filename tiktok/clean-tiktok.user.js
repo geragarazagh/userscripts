@@ -1,8 +1,8 @@
 // ==UserScript==
 // @name         Clean TikTok
 // @namespace    https://github.com/geragarazagh/userscripts
-// @version      1.0.1
-// @description  Removes TikTok sidebar clutter (Explore, Friends, Short dramas, LIVE, Messages, Activity, Get Coins/App, footer), Promote post, You may like recommendations, badges, and mobile Open-in-App nags.
+// @version      1.1.0
+// @description  Removes TikTok sidebar clutter (Explore, Friends, Short dramas, LIVE, Messages, Activity, Get Coins/App, footer), the logo, More-menu creator/business/shop entries, CapCut ads, Promote post, You may like recommendations, badges, and mobile Open-in-App nags.
 // @author       Herman Harazha
 // @license      MIT
 // @match        https://www.tiktok.com/*
@@ -54,6 +54,23 @@
     display: none !important;
 }
 
+/* ── Logo (no logos anywhere: his word 2026-12-14) and the More menu's creator / business / shop entries ──
+   Matched by data-e2e and link targets, not by text, so any interface language works. */
+[data-e2e="tiktok-logo"],
+[class*="LiMoreButtonContainer"]:has(a[href*="effecthouse.tiktok.com"]),
+[class*="LiMoreButtonContainer"]:has([data-e2e="live-tools"]),
+[class*="LiMoreButtonContainer"]:has(a[href*="seller-"][href*="tiktok.com"]),
+[class*="LiMoreButtonContainer"]:has([data-e2e="business-entrance"]),
+[class*="LiMoreButtonContainer"]:has(a[href^="/promote/"]),
+[class*="LiMoreButtonContainer"]:has([data-e2e="nav-more-menu_get-coins"]) {
+    display: none !important;
+}
+
+/* ── CapCut ad pill under videos edited in CapCut (link to capcut.com) ───── */
+a[href*="capcut.com"] {
+    display: none !important;
+}
+
 /* ── Profile page: remove Promote post promo ─────────────────────────────── */
 [data-e2e="promote-post-entrance"] {
     display: none !important;
@@ -80,7 +97,8 @@ div[class*="DivContainer"]:has([data-e2e="bottom-cta-container"]),
 [class*="DivCtaGuideWrapper"],
 [data-e2e="discover-icon"],
 [data-e2e="open-titok-icon"],
-[data-e2e="dm-icon"] {
+[data-e2e="dm-icon"],
+[class*="DivOpenTikTokButtonWrapper"] {
     display: none !important;
 }
 

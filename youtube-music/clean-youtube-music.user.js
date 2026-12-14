@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Clean YouTube Music
 // @namespace    https://github.com/geragarazagh/userscripts
-// @version      1.1.0
+// @version      1.2.0
 // @description  Opens YouTube Music directly on Library and removes recommendations, mixes, downloads, and clutter on desktop and mobile.
 // @author       Herman Harazha
 // @license      MIT
@@ -68,6 +68,7 @@ ytmusic-guide-renderer,
 tp-yt-app-drawer#guide,
 #mini-guide-background,
 ytmusic-nav-bar #guide-button,
+ytmusic-nav-bar ytmusic-logo, /* no logo anywhere: his word 2026-12-14 */
 ytmusic-nav-bar #history-link,
 a.app-install-link {
     display: none !important;
