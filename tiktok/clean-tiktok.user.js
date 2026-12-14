@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Clean TikTok
 // @namespace    https://github.com/geragarazagh/userscripts
-// @version      1.1.0
+// @version      1.1.1
 // @description  Removes TikTok sidebar clutter (Explore, Friends, Short dramas, LIVE, Messages, Activity, Get Coins/App, footer), the logo, More-menu creator/business/shop entries, CapCut ads, Promote post, You may like recommendations, badges, and mobile Open-in-App nags.
 // @author       Herman Harazha
 // @license      MIT
@@ -69,6 +69,14 @@
 /* ── CapCut ad pill under videos edited in CapCut (link to capcut.com) ───── */
 a[href*="capcut.com"] {
     display: none !important;
+}
+
+/* ── Cold load: TikTok paints a white shell before its dark theme loads (four white frames on a profile, 2026-12-14);
+   in system dark mode the page starts dark instead. Desktop only: mobile web stays light by TikTok's design. ── */
+@media (prefers-color-scheme: dark) and (min-width: 768px) {
+    html:not([data-theme="light"]), html:not([data-theme="light"]) body {
+        background-color: #000 !important; /* TikTok's own dark page colour, measured */
+    }
 }
 
 /* ── Profile page: remove Promote post promo ─────────────────────────────── */

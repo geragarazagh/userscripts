@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Clean YouTube
 // @namespace    https://github.com/geragarazagh/userscripts
-// @version      1.3.12
+// @version      1.3.13
 // @description  Removes recommendations, Shorts, promos, AI clutter, and duplicate controls on desktop and mobile YouTube.
 // @author       Herman Harazha
 // @license      MIT
@@ -257,6 +257,20 @@ yt-compactify-video-action-bar-view-model button-view-model:has(path[d^="M1 12c6
     position: absolute !important;
     visibility: hidden !important;
     pointer-events: none !important;
+}
+
+/* ── «You» page: the History shelf (history is off and History is hidden everywhere else) ── */
+ytd-browse[page-subtype="you"] ytd-rich-section-renderer:has(a[href="/feed/history"]),
+[data-gh-yt-hide] {
+    display: none !important;
+}
+
+/* ── Live chat: the frame showed one white frame while its document loaded (2026-12-14 load-frame test) ── */
+@media (prefers-color-scheme: dark) {
+    ytd-live-chat-frame iframe {
+        color-scheme: dark;
+        background: #0f0f0f;
+    }
 }
 
 /* ── No logo anywhere (his word 2026-12-14): desktop masthead, mobile top bar ── */
@@ -602,6 +616,14 @@ ytm-subscription-products-setting-category-entry-renderer {
         }
     }
 
+    // Search filter chips carry no attribute naming them; «Shorts» is the brand name in every interface language.
+    function hideShortsChips() {
+        // Every chip is re-judged: YouTube reuses chip elements with new text when the search changes.
+        for (const chip of document.querySelectorAll('yt-chip-cloud-chip-renderer')) {
+            chip.toggleAttribute('data-gh-yt-hide', /\bShorts\b/.test(chip.textContent));
+        }
+    }
+
     function currentVideoId() {
         const u = new URL(location.href);
         const v = u.searchParams.get('v');
@@ -637,6 +659,7 @@ ytm-subscription-products-setting-category-entry-renderer {
         requestAnimationFrame(() => {
             cleanQueued = false;
             cleanShareInput();
+            hideShortsChips();
         });
     }).observe(document.documentElement, { childList: true, subtree: true });
 })();
