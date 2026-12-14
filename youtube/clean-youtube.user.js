@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Clean YouTube
 // @namespace    https://github.com/geragarazagh/userscripts
-// @version      1.3.10
+// @version      1.3.11
 // @description  Removes recommendations, Shorts, promos, AI clutter, and duplicate controls on desktop and mobile YouTube.
 // @author       Herman Harazha
 // @license      MIT
@@ -247,6 +247,16 @@ ytm-expandable-metadata-renderer:has(path[d^="M1 12c6.075 0 11 4.925 11 11"]),
 ytm-engagement-panel-section-list-renderer.video-description-ep-identifier .engagement-panel-section-list-footer-wrapper:has(yt-input-composer-button-view-model),
 yt-input-composer-button-view-model {
     display: none !important;
+}
+/* Mobile action bar (yt-compactify-video-action-bar-view-model, seen 2026-12-14) measures every button and stays
+   transparent (class ...Unmeasured, opacity 0) while one has no box: so «Ask» there is taken out of the flow and
+   made invisible, never display:none, or Like, Share and the rest vanish with it. */
+yt-compactify-video-action-bar-view-model button-view-model:has(path[d^="M480-80q0-83-31.5-156T363-363"]),
+yt-compactify-video-action-bar-view-model button-view-model:has(path[d^="M1 12c6.075 0 11 4.925 11 11"]) {
+    display: flex !important;
+    position: absolute !important;
+    visibility: hidden !important;
+    pointer-events: none !important;
 }
 
 /* ── Header, search & top bar ────────────────────────────────────────────── */
