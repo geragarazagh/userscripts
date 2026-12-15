@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Clean YouTube
 // @namespace    https://github.com/geragarazagh/userscripts
-// @version      1.3.16
+// @version      1.3.17
 // @description  Strips recommendations, Shorts, promos and duplicate controls from YouTube, desktop and mobile.
 // @author       Herman Harazha
 // @license      MIT
@@ -305,6 +305,11 @@ yt-compactify-video-action-bar-view-model button-view-model:has(path[d^="M1 12c6
     position: absolute !important;
     visibility: hidden !important;
     pointer-events: none !important;
+}
+
+/* Mobile: a silent autoplay is stopped (script below), so «Turn on sound» would only cover the first frame */
+#movie_player .ytp-unmute {
+    display: none !important;
 }
 
 /* ── «You» page: the History shelf (history is off and History is hidden everywhere else) ── */
@@ -642,6 +647,26 @@ ytm-subscription-products-setting-category-entry-renderer {
         },
         true
     );
+
+    // Mobile: no silent autoplay (his word 2026-12-15). Safari lets m.youtube.com start a video only muted when no tap
+    // started it; YouTube then shows «Turn on sound» and its first tap anywhere on the picture turns the sound on, not
+    // the controls. Such a start is stopped here, so the video waits on its first frame and the first tap plays it with
+    // sound (measured: a paused muted-autoplay video starts unmuted on a tap). A tap in the player lifts the guard.
+    if (location.hostname === 'm.youtube.com') {
+        let playerTapped = false;
+        window.addEventListener('pointerdown', (event) => {
+            if (event.isTrusted && event.target instanceof Element && event.target.closest('#movie_player')) playerTapped = true;
+        }, true);
+        document.addEventListener('play', (event) => {
+            const video = event.target;
+            if (!(video instanceof HTMLVideoElement) || !video.closest('#movie_player')) return;
+            if (!video.muted) {
+                playerTapped = false; // sound is on: the next silent start (another video) is stopped again
+                return;
+            }
+            if (!playerTapped) video.pause();
+        }, true);
+    }
 
     // Share links without the «si» tracking id (his word 2026-12-14: it only tells YouTube who shared with whom; playback
     // and the start time do not depend on it). Desktop: the Copy button copies the share panel's input, so the input is
