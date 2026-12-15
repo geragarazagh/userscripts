@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Clean YouTube Music
 // @namespace    https://github.com/geragarazagh/userscripts
-// @version      1.2.0
+// @version      1.2.1
 // @description  Opens YouTube Music directly on Library and removes recommendations, mixes, downloads, and clutter on desktop and mobile.
 // @author       Herman Harazha
 // @license      MIT
@@ -135,6 +135,18 @@ ytmusic-menu-service-item-renderer:has(path[d^="M9 .75a8.25 8.25 0 100 16.5A8.25
 ytmusic-menu-service-item-renderer:has(path[d^="m3 2.25-.11.055c-.392.196-"]),
 ytmusic-toggle-menu-service-item-renderer:has(path[d^="M15.755 4.724 8.775.694"]) {
     display: none !important;
+}
+
+/* ── Menus open without a flash: the rules above recognise items by their icons, which YouTube Music draws a few
+   frames after the menu (measured 2026-12-14: three frames, ~50 ms, of all seven items). Any popup (item menus, the
+   avatar menu) stays invisible while an icon holder in it is still empty (a nested :has(), the obvious way, is invalid CSS and was dropped); if an icon never comes, it shows anyway after 250 ms. ── */
+ytmusic-popup-container tp-yt-iron-dropdown:has(yt-icon > span.yt-icon-shape:empty) {
+    visibility: hidden;
+    animation: gh-ytm-menu-reveal 0s linear 250ms forwards;
+}
+
+@keyframes gh-ytm-menu-reveal {
+    to { visibility: visible; }
 }
 
 /* ── Avatar menu ─────────────────────────────────────────────────────────── */

@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Clean YouTube
 // @namespace    https://github.com/geragarazagh/userscripts
-// @version      1.3.13
+// @version      1.3.14
 // @description  Removes recommendations, Shorts, promos, AI clutter, and duplicate controls on desktop and mobile YouTube.
 // @author       Herman Harazha
 // @license      MIT
@@ -59,6 +59,19 @@ html[dark] ytd-masthead.shell {
 ytd-popup-container tp-yt-iron-dropdown:has(ytd-multi-page-menu-renderer #spinner:not([hidden])) {
     visibility: hidden !important;
     opacity: 0 !important;
+}
+
+/* Menus open without a flash: several rules recognise menu items by their icons, which YouTube draws a frame after the
+   menu (measured 2026-12-14 on the avatar menu: 12 of 15 icon holders still empty in the first frame, so 3 items showed,
+   then 4). Any popup stays invisible while an icon holder in it is empty; if one never fills, it shows after 250 ms.
+   (A nested :has() would be the direct way, but it is invalid CSS and the rule would be dropped.) */
+ytd-popup-container tp-yt-iron-dropdown:has(yt-icon > span.yt-icon-shape:empty) {
+    visibility: hidden;
+    animation: gh-yt-menu-reveal 0s linear 250ms forwards;
+}
+
+@keyframes gh-yt-menu-reveal {
+    to { visibility: visible; }
 }
 
 /* ── Layout adjustments ──────────────────────────────────────────────────── */
