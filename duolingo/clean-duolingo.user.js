@@ -1,8 +1,8 @@
 // ==UserScript==
 // @name         Clean Duolingo
 // @namespace    https://github.com/geragarazagh/userscripts
-// @version      1.2.0
-// @description  Keeps only the Duolingo learning path and active lessons: removes sidebars, leagues, quests, Super promos, mid-lesson cheerleading, and post-lesson celebration dialogs (keeping unit completion).
+// @version      1.2.1
+// @description  Leaves Duolingo only the learning path and lessons: no sidebars, leagues, quests, promos or celebrations.
 // @author       Herman Harazha
 // @license      MIT
 // @match        https://www.duolingo.com/*
