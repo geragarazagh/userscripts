@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Clean YouTube
 // @namespace    https://github.com/geragarazagh/userscripts
-// @version      1.3.15
+// @version      1.3.16
 // @description  Strips recommendations, Shorts, promos and duplicate controls from YouTube, desktop and mobile.
 // @author       Herman Harazha
 // @license      MIT
@@ -141,6 +141,39 @@ yt-searchbox.ytSearchboxComponentMweb .ytSearchboxComponentSearchButton {
     margin-right: 12px !important;
 }
 
+/* Mobile top bar (his word 2026-12-15): YouTube's own search pill stands in the bar on every page instead of the
+   magnifier, 12 px from each edge (the logo is hidden, so the bar was empty but for the icon). YouTube shows that
+   pill only in its «searching» mode; a tap on it switches to that mode (script below), so suggestions and the back
+   arrow work as YouTube made them. On a channel or playlist the pill takes the place of the bar's title, which the
+   page repeats in large type right below. The results page («search» mode) has its own query pill and keeps it;
+   Shorts keep their bar. */
+.mobile-topbar-header:not([data-mode="searching"], [data-mode="search"], [data-mode="shorts"]) > yt-searchbox {
+    display: flex !important;
+    flex: 1 1 auto;
+    min-width: 0;
+    margin: 0 0 0 12px !important; /* the right 12 px is the search button's own margin (rule above) */
+}
+.mobile-topbar-header:not([data-mode="searching"], [data-mode="search"], [data-mode="shorts"]) > yt-searchbox .ytSearchboxComponentSuggestionsContainer {
+    display: none !important;
+}
+.mobile-topbar-header:not([data-mode="searching"], [data-mode="search"], [data-mode="shorts"]) > .mobile-topbar-header-content {
+    flex: 0 0 auto;
+}
+.mobile-topbar-header:not([data-mode="searching"], [data-mode="search"], [data-mode="shorts"]) .mobile-topbar-title,
+.mobile-topbar-header .topbar-button-search-button {
+    display: none !important;
+}
+.mobile-topbar-header[data-mode="search"] .search-bar {
+    margin-left: 12px !important;
+}
+
+/* Mobile cold load: m.youtube.com draws grey placeholder cards (div.ghost-…) for up to ~5 s before the feed arrives
+   (measured 2026-12-15 on m.youtube.com/: 4.6 s); the feed itself is hidden, so they only promise videos that never come. */
+div[class^="ghost-"],
+div[class*=" ghost-"] {
+    display: none !important;
+}
+
 /* ── Home feed & recommendations (desktop + mobile) ──────────────────────── */
 ytd-browse[page-subtype="home"] ytd-rich-grid-renderer,
 .tab-content[tab-identifier="FEwhat_to_watch"],
@@ -262,8 +295,10 @@ yt-input-composer-button-view-model {
     display: none !important;
 }
 /* Mobile action bar (yt-compactify-video-action-bar-view-model, seen 2026-12-14) measures every button and stays
-   transparent (class ...Unmeasured, opacity 0) while one has no box: so «Ask» there is taken out of the flow and
-   made invisible, never display:none, or Like, Share and the rest vanish with it. */
+   transparent (class ...Unmeasured, opacity 0) while one has no box: so «Ask» and Dislike there are taken out of the
+   flow and made invisible, never display:none, or Like, Share and the rest vanish with them. Dislike's host kept its
+   48 px slot while only its inner toggle was hidden, so Like stood apart from Share (his screenshot 2026-12-15). */
+yt-compactify-video-action-bar-view-model dislike-button-view-model,
 yt-compactify-video-action-bar-view-model button-view-model:has(path[d^="M480-80q0-83-31.5-156T363-363"]),
 yt-compactify-video-action-bar-view-model button-view-model:has(path[d^="M1 12c6.075 0 11 4.925 11 11"]) {
     display: flex !important;
@@ -661,6 +696,18 @@ ytm-subscription-products-setting-category-entry-renderer {
         event.stopImmediatePropagation();
         const title = (document.querySelector('ytm-slim-video-metadata-section-renderer h2') || {}).textContent;
         navigator.share({ title: (title || '').trim() || undefined, url: 'https://youtu.be/' + id }).catch(() => {});
+    }, true);
+
+    // Mobile top bar: the search pill stands there outside YouTube's «searching» mode (CSS above). Focusing it presses
+    // YouTube's own hidden magnifier, which switches the bar to that mode on the same input, so suggestions, the back
+    // arrow and closing work as YouTube built them.
+    document.addEventListener('focusin', (event) => {
+        const target = event.target;
+        if (!(target instanceof Element) || !target.matches('.mobile-topbar-header > yt-searchbox input')) return;
+        const header = target.closest('.mobile-topbar-header');
+        if (header.dataset.mode === 'searching') return;
+        const magnifier = header.querySelector('.topbar-button-search-button');
+        if (magnifier) magnifier.click();
     }, true);
 
     // The panel's input is rewritten as soon as it shows the link too, so what he sees is what he copies; one check per
