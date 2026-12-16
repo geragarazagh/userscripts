@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Clean YouTube
 // @namespace    https://github.com/geragarazagh/userscripts
-// @version      1.3.17
+// @version      1.3.18
 // @description  Strips recommendations, Shorts, promos and duplicate controls from YouTube, desktop and mobile.
 // @author       Herman Harazha
 // @license      MIT
@@ -141,42 +141,61 @@ yt-searchbox.ytSearchboxComponentMweb .ytSearchboxComponentSearchButton {
     margin-right: 12px !important;
 }
 
-/* Mobile top bar (his word 2026-12-15): YouTube's own search pill stands in the bar on every page instead of the
-   magnifier, 12 px from each edge (the logo is hidden, so the bar was empty but for the icon). YouTube shows that
-   pill only in its «searching» mode; a tap on it switches to that mode (script below), so suggestions and the back
-   arrow work as YouTube made them. On a channel or playlist the pill takes the place of the bar's title, which the
-   page repeats in large type right below. The results page («search» mode) has its own query pill and keeps it;
-   Shorts keep their bar. */
-.mobile-topbar-header:not([data-mode="searching"], [data-mode="search"], [data-mode="shorts"]) > yt-searchbox {
-    display: flex !important;
-    flex: 1 1 auto;
-    min-width: 0;
-    margin: 0 0 0 12px !important; /* the right 12 px is the search button's own margin (rule above) */
+/* Mobile search (2026-12-16): the home page has YouTube's own search field in the middle of the page, stretched from edge to
+   edge, without its logo, its «What's new» and microphone buttons; the logo keeps its space, so the field stays where
+   YouTube put it. The bar's magnifier is hidden there (attribute set by the script below) and stays on every other page. */
+ytm-search-bar-entry-point-view-model .search-bar-entry-point-top-image {
+    visibility: hidden !important;
 }
-.mobile-topbar-header:not([data-mode="searching"], [data-mode="search"], [data-mode="shorts"]) > yt-searchbox .ytSearchboxComponentSuggestionsContainer {
+ytm-search-bar-entry-point-view-model .search-bar-entry-point-more-drawer-button,
+ytm-search-bar-entry-point-view-model .search-bar-entry-point-voice-search-button,
+html[data-gh-yt-home-search] .mobile-topbar-header:not([data-mode="searching"]) .topbar-button-search-button {
     display: none !important;
 }
-.mobile-topbar-header:not([data-mode="searching"], [data-mode="search"], [data-mode="shorts"]) > .mobile-topbar-header-content {
-    flex: 0 0 auto;
+ytm-search-bar-entry-point-view-model,
+ytm-search-bar-entry-point-view-model .search-bar-entry-point-buttons {
+    box-sizing: border-box !important;
+    width: 100% !important;
+    max-width: none !important;
+    margin-left: 0 !important;
+    margin-right: 0 !important;
+    padding-left: 0 !important;
+    padding-right: 0 !important;
 }
-.mobile-topbar-header:not([data-mode="searching"], [data-mode="search"], [data-mode="shorts"]) .mobile-topbar-title,
-.mobile-topbar-header .topbar-button-search-button {
-    display: none !important;
+.rich-section-content:has(> ytm-search-bar-entry-point-view-model) {
+    margin-left: 12px !important;
+    margin-right: 12px !important;
+    padding-left: 0 !important;
+    padding-right: 0 !important;
 }
-.mobile-topbar-header[data-mode="search"] .search-bar {
+ytm-search-bar-entry-point-view-model .search-bar-entry-point-primary-button {
+    flex: 1 1 auto !important;
+    max-width: none !important;
+    margin: 0 !important;
+}
+.mobile-topbar-header[data-mode="search"] .search-bar,
+.mobile-topbar-header .mobile-topbar-title {
     margin-left: 12px !important;
 }
 
-/* Mobile cold load: m.youtube.com draws grey placeholder cards (div.ghost-…) for up to ~5 s before the feed arrives
-   (measured 2026-12-15 on m.youtube.com/: 4.6 s); the feed itself is hidden, so they only promise videos that never come. */
+/* Mobile loading placeholders. A cold load draws div.ghost-…; a move inside the site (a tap on Home) draws video cards
+   with empty titles, and other pages have GhostCard / GhostGrid components. The later ones are only made invisible:
+   some of them are what YouTube watches to load the next page of a list. */
 div[class^="ghost-"],
 div[class*=" ghost-"] {
     display: none !important;
 }
+ytm-media-item:has(.media-item-headline-placeholder),
+ytm-ghost-grid-view-model,
+[class*="GhostGridViewModelHost"],
+[class*="GhostCardHost"] {
+    visibility: hidden !important;
+}
 
 /* ── Home feed & recommendations (desktop + mobile) ──────────────────────── */
 ytd-browse[page-subtype="home"] ytd-rich-grid-renderer,
-.tab-content[tab-identifier="FEwhat_to_watch"],
+.tab-content[tab-identifier="FEwhat_to_watch"] .rich-grid-renderer-contents > :not(:has(ytm-search-bar-entry-point-view-model)),
+.tab-content[tab-identifier="FEwhat_to_watch"] ytm-feed-filter-chip-bar-renderer,
 ytd-rich-section-renderer:has(ytd-feed-nudge-renderer),
 ytm-rich-item-renderer:has(> .feed-nudge-wrapper),
 #below #related,
@@ -723,17 +742,14 @@ ytm-subscription-products-setting-category-entry-renderer {
         navigator.share({ title: (title || '').trim() || undefined, url: 'https://youtu.be/' + id }).catch(() => {});
     }, true);
 
-    // Mobile top bar: the search pill stands there outside YouTube's «searching» mode (CSS above). Focusing it presses
-    // YouTube's own hidden magnifier, which switches the bar to that mode on the same input, so suggestions, the back
-    // arrow and closing work as YouTube built them.
-    document.addEventListener('focusin', (event) => {
-        const target = event.target;
-        if (!(target instanceof Element) || !target.matches('.mobile-topbar-header > yt-searchbox input')) return;
-        const header = target.closest('.mobile-topbar-header');
-        if (header.dataset.mode === 'searching') return;
-        const magnifier = header.querySelector('.topbar-button-search-button');
-        if (magnifier) magnifier.click();
-    }, true);
+    // Mobile home: the search field stands in the page, so the bar's magnifier goes; where YouTube draws no such field (it
+    // does when watch history is off), the magnifier stays.
+    function markHomeSearch() {
+        const feed = document.querySelector('.tab-content[tab-identifier="FEwhat_to_watch"]');
+        const field = document.querySelector('ytm-search-bar-entry-point-view-model');
+        document.documentElement.toggleAttribute('data-gh-yt-home-search', location.pathname === '/' && (!feed || !!field));
+    }
+    if (location.hostname === 'm.youtube.com') markHomeSearch();
 
     // The panel's input is rewritten as soon as it shows the link too, so what he sees is what he copies; one check per
     // frame at most, since YouTube mutates its DOM constantly.
@@ -745,6 +761,7 @@ ytm-subscription-products-setting-category-entry-renderer {
             cleanQueued = false;
             cleanShareInput();
             hideShortsChips();
+            if (location.hostname === 'm.youtube.com') markHomeSearch();
         });
     }).observe(document.documentElement, { childList: true, subtree: true });
 })();
