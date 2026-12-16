@@ -1,8 +1,8 @@
 // ==UserScript==
 // @name         Clean YouTube
 // @namespace    https://github.com/geragarazagh/userscripts
-// @version      1.3.19
-// @description  Strips recommendations, Shorts, promos and duplicate controls from YouTube, desktop and mobile.
+// @version      1.3.20
+// @description  Strips recommendations, Shorts, promos, notifications, Subscribe and Dislike from YouTube, desktop and mobile.
 // @author       Herman Harazha
 // @license      MIT
 // @match        https://www.youtube.com/*
