@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Clean YouTube
 // @namespace    https://github.com/geragarazagh/userscripts
-// @version      1.3.18
+// @version      1.3.19
 // @description  Strips recommendations, Shorts, promos and duplicate controls from YouTube, desktop and mobile.
 // @author       Herman Harazha
 // @license      MIT
@@ -141,37 +141,40 @@ yt-searchbox.ytSearchboxComponentMweb .ytSearchboxComponentSearchButton {
     margin-right: 12px !important;
 }
 
-/* Mobile search (2026-12-16): the home page has YouTube's own search field in the middle of the page, stretched from edge to
-   edge, without its logo, its «What's new» and microphone buttons; the logo keeps its space, so the field stays where
-   YouTube put it. The bar's magnifier is hidden there (attribute set by the script below) and stays on every other page. */
-ytm-search-bar-entry-point-view-model .search-bar-entry-point-top-image {
-    visibility: hidden !important;
-}
+/* Mobile search (2026-12-16): on the home page YouTube's own search field, which it draws under a large logo in the middle of
+   the page, stands in the top bar instead, edge to edge, without the logo, «What's new» and microphone. It has the place and
+   height of the field YouTube opens on a tap, so nothing jumps. The bar's magnifier is hidden there (attribute set by the
+   script below) and stays on every other page. */
+ytm-search-bar-entry-point-view-model .search-bar-entry-point-top-image,
 ytm-search-bar-entry-point-view-model .search-bar-entry-point-more-drawer-button,
 ytm-search-bar-entry-point-view-model .search-bar-entry-point-voice-search-button,
-html[data-gh-yt-home-search] .mobile-topbar-header:not([data-mode="searching"]) .topbar-button-search-button {
+html[data-gh-yt-home-search] .mobile-topbar-header:not([data-mode="searching"]) .topbar-button-search-button,
+html:has(.mobile-topbar-header[data-mode="searching"]) ytm-search-bar-entry-point-view-model {
     display: none !important;
 }
-ytm-search-bar-entry-point-view-model,
 ytm-search-bar-entry-point-view-model .search-bar-entry-point-buttons {
-    box-sizing: border-box !important;
-    width: 100% !important;
-    max-width: none !important;
-    margin-left: 0 !important;
-    margin-right: 0 !important;
-    padding-left: 0 !important;
-    padding-right: 0 !important;
-}
-.rich-section-content:has(> ytm-search-bar-entry-point-view-model) {
-    margin-left: 12px !important;
-    margin-right: 12px !important;
-    padding-left: 0 !important;
-    padding-right: 0 !important;
-}
-ytm-search-bar-entry-point-view-model .search-bar-entry-point-primary-button {
-    flex: 1 1 auto !important;
+    position: fixed !important;
+    z-index: 4;
+    top: 8px;
+    left: 12px;
+    right: 12px;
+    width: auto !important;
     max-width: none !important;
     margin: 0 !important;
+    padding: 0 !important;
+}
+ytm-search-bar-entry-point-view-model .search-bar-entry-point-primary-button {
+    box-sizing: border-box !important;
+    flex: 1 1 auto !important;
+    height: 32px !important;
+    max-width: none !important;
+    margin: 0 !important;
+    padding: 0 12px !important;
+}
+ytm-search-bar-entry-point-view-model .search-bar-entry-point-text {
+    margin: 0 !important;
+    padding: 0 !important;
+    font-size: 15px !important;
 }
 .mobile-topbar-header[data-mode="search"] .search-bar,
 .mobile-topbar-header .mobile-topbar-title {
@@ -742,7 +745,7 @@ ytm-subscription-products-setting-category-entry-renderer {
         navigator.share({ title: (title || '').trim() || undefined, url: 'https://youtu.be/' + id }).catch(() => {});
     }, true);
 
-    // Mobile home: the search field stands in the page, so the bar's magnifier goes; where YouTube draws no such field (it
+    // Mobile home: the search field stands in the bar itself, so the bar's magnifier goes; where YouTube draws no such field (it
     // does when watch history is off), the magnifier stays.
     function markHomeSearch() {
         const feed = document.querySelector('.tab-content[tab-identifier="FEwhat_to_watch"]');
