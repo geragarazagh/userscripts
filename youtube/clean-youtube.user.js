@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Clean YouTube
 // @namespace    https://github.com/geragarazagh/userscripts
-// @version      1.3.20
+// @version      1.4.0
 // @description  Strips recommendations, Shorts, promos, notifications, Subscribe and Dislike from YouTube, desktop and mobile.
 // @author       Herman Harazha
 // @license      MIT
@@ -75,15 +75,6 @@ ytd-popup-container tp-yt-iron-dropdown:has(yt-icon > span.yt-icon-shape:empty) 
 }
 
 /* ── Layout adjustments ──────────────────────────────────────────────────── */
-ytd-app {
-    --ytd-mini-guide-width: 0px !important;
-}
-
-/* Remove hardcoded 72px mini-guide offset on fixed playlist headers once the mini-guide is hidden */
-ytd-browse[page-subtype="playlist"][mini-guide-visible] ytd-playlist-header-renderer {
-    left: 0 !important;
-}
-
 /* Clip Ambient Mode (#cinematics, scaled 1.5x) at the viewport edge once #secondary is hidden and #primary widens */
 ytd-watch-flexy #columns,
 ytd-watch-grid #columns {
@@ -274,7 +265,7 @@ ytd-video-renderer:has(a[href^="/shorts/"]),
 ytd-guide-entry-renderer:has(a[title="Shorts"]),
 ytd-mini-guide-entry-renderer:has(a[href="/shorts/"]),
 ytd-structured-description-content-renderer ytd-reel-shelf-renderer,
-grid-shelf-view-model,
+grid-shelf-view-model:has(a[href^="/shorts/"], ytm-shorts-lockup-view-model, ytm-shorts-lockup-view-model-v2),
 ytm-reel-shelf-renderer,
 ytm-item-section-renderer:has(ytm-reel-shelf-renderer),
 ytm-rich-section-renderer:has(ytm-reel-shelf-renderer),
@@ -334,8 +325,13 @@ yt-compactify-video-action-bar-view-model button-view-model:has(path[d^="M1 12c6
     display: none !important;
 }
 
-/* ── «You» page: the History shelf (history is off and History is hidden everywhere else) ── */
+/* ── «You» page: hide History shelf, header promo/channel actions, and library filter chips (desktop + mobile) ── */
 ytd-browse[page-subtype="you"] ytd-rich-section-renderer:has(a[href="/feed/history"]),
+ytd-browse[page-subtype="you"] yt-flexible-actions-view-model,
+ytd-browse[page-subtype="you"] chip-bar-view-model,
+yt-page-header-view-model:has(a[href="/premium_benefits"]) yt-flexible-actions-view-model,
+.tab-content[tab-identifier="FElibrary"] yt-flexible-actions-view-model,
+.tab-content[tab-identifier="FElibrary"] chip-bar-view-model,
 [data-gh-yt-hide] {
     display: none !important;
 }
@@ -348,8 +344,8 @@ ytd-browse[page-subtype="you"] ytd-rich-section-renderer:has(a[href="/feed/histo
     }
 }
 
-/* ── No logo anywhere (his word 2026-12-14): desktop masthead, mobile top bar ── */
-ytd-masthead ytd-topbar-logo-renderer#logo,
+/* ── No logo anywhere (his word 2026-12-14): desktop masthead + drawer header, mobile top bar ── */
+ytd-topbar-logo-renderer,
 ytm-mobile-topbar-renderer ytm-home-logo {
     display: none !important;
 }
@@ -369,19 +365,43 @@ a[href*="mweb_to_native"] {
     display: none !important;
 }
 
-/* ── Desktop sidebar & mini-guide (keep Watch later, Liked, Music) ───────── */
-ytd-mini-guide-renderer,
-ytd-mini-guide-entry-renderer:has(a[href="/feed/subscriptions"]),
+/* ── Desktop sidebar & mini-guide (keep only You and YouTube Music; mini-guide keeps only You) ───────── */
+ytd-mini-guide-entry-renderer:not(:has(a[href="/feed/you"])),
 ytd-guide-renderer #footer,
-ytd-guide-section-renderer:has(a[href="/"]),
-ytd-guide-section-renderer:has(a[href="/feed/subscriptions"]),
-ytd-guide-section-renderer:has(a[href="/feed/you"]) ytd-guide-entry-renderer:not(:has(a[href="/playlist?list=WL"], a[href="/playlist?list=LL"])),
-ytd-guide-section-renderer:has(a[href="/gaming"]),
-ytd-guide-section-renderer:has(a[href="/reporthistory"]),
-ytd-guide-section-renderer:has(a[href^="https://music.youtube.com"]) #guide-section-title,
-ytd-guide-entry-renderer:has(a[href*="youtubekids.com"]),
-ytd-guide-entry-renderer:has(a[href="/labs"]),
-ytd-guide-entry-renderer:has(a[href="/premium"]) {
+ytd-guide-section-renderer:not(:has(a[href="/feed/you"], a[href^="https://music.youtube.com"])),
+ytd-guide-section-renderer > #items > ytd-guide-entry-renderer:not(:has(a[href="/feed/you"], a[href^="https://music.youtube.com"])),
+ytd-guide-collapsible-section-entry-renderer:not(:has(a[href="/feed/you"], a[href^="https://music.youtube.com"])),
+ytd-guide-collapsible-section-entry-renderer:has(a[href="/feed/you"]) #expander-collapser-button,
+ytd-guide-collapsible-section-entry-renderer:has(a[href="/feed/you"]) #section-items-wrapper,
+ytd-guide-collapsible-section-entry-renderer:has(a[href^="https://music.youtube.com"]) #header,
+ytd-guide-collapsible-section-entry-renderer:has(a[href^="https://music.youtube.com"]) #section-items > ytd-guide-entry-renderer:not(:has(a[href^="https://music.youtube.com"])) {
+    display: none !important;
+}
+
+/* Keep YouTube Music always visible as a flat item directly under You (even when «More» is collapsed) */
+ytd-guide-collapsible-section-entry-renderer:has(a[href^="https://music.youtube.com"]) #section-items-wrapper {
+    display: block !important;
+    height: auto !important;
+    max-height: none !important;
+    overflow: visible !important;
+    opacity: 1 !important;
+    visibility: visible !important;
+}
+
+ytd-guide-collapsible-section-entry-renderer:has(a[href^="https://music.youtube.com"]) #section-items {
+    margin-left: 0 !important;
+    padding-left: 0 !important;
+    border-left: none !important;
+}
+
+ytd-guide-collapsible-section-entry-renderer:has(a[href^="https://music.youtube.com"]) #section-items > ytd-guide-entry-renderer:has(a[href^="https://music.youtube.com"]) {
+    opacity: 1 !important;
+    visibility: visible !important;
+    pointer-events: auto !important;
+}
+
+ytd-guide-collapsible-section-entry-renderer:has(a[href^="https://music.youtube.com"]) #section-items::before,
+ytd-guide-collapsible-section-entry-renderer:has(a[href^="https://music.youtube.com"]) #section-items > ytd-guide-entry-renderer::before {
     display: none !important;
 }
 
@@ -443,11 +463,10 @@ yt-content-preview-image-view-model thumbnail-overlay-button-view-model {
     display: none !important;
 }
 
-/* ── Mobile bottom bar, menus & settings ─────────────────────────────────── */
+/* ── Mobile bottom bar, menus & settings (keep only Switch account inside /select_site) ─── */
 ytm-pivot-bar-item-renderer:has(> div.pivot-subs),
 ytm-chip-cloud-chip-renderer[chip-style="STYLE_EXPLORE_LAUNCHER_CHIP"],
 :not(ytm-multi-page-menu-section-renderer) > ytm-compact-link-renderer,
-ytm-button-renderer:has(a[href^="/select_site"]),
 bottom-sheet-container ytm-menu-item:not(:has(path)):not(:has(a[href="/select_site"])),
 yt-flexible-actions-view-model button-view-model:has(path[d^="M12 23c6.075 0 11-4.925"]),
 yt-flexible-actions-view-model:has(path[d^="M15.293 3.293"]) button-view-model:has(path[d^="M12 3a1 1 0 00-1 1v7H4"]),
@@ -457,9 +476,7 @@ yt-list-item-view-model:has(path[d^="M12 2a1 1 0 00-1 1v11.586"]),
 yt-list-item-view-model:has(path[d^="M9 2a5 5 0 100 10A5"]),
 yt-list-item-view-model:has(path[d^="m4 2.999-.146."]),
 yt-list-view-model:has(path[d^="M9 2a5 5 0 100 10A5"]) yt-list-item-view-model:has(path[d^="M19 2H5a2"]),
-ytm-settings > button.setting-generic-category:not(:has(path)),
-ytm-settings a.setting-generic-category[href*="yourdata"],
-ytm-subscription-products-setting-category-entry-renderer {
+ytm-settings > :not(button.setting-generic-category:has(path[d^="M20 2H8a2 2 0 00-2 2v12"])) {
     display: none !important;
 }
 `;

@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Clean YouTube Music
 // @namespace    https://github.com/geragarazagh/userscripts
-// @version      1.2.2
+// @version      1.3.0
 // @description  Opens YouTube Music on Library, without recommendations, mixes and downloads.
 // @author       Herman Harazha
 // @license      MIT
@@ -101,8 +101,7 @@ ytmusic-search-page iron-selector#chips > ytmusic-chip-cloud-chip-renderer:has(
     a[title*="featured playlist" i],
     a[title*="community playlist" i]
 ),
-ytmusic-side-aligned-item-renderer iron-selector#chips > ytmusic-chip-cloud-chip-renderer:nth-child(1n+5),
-ytmusic-side-aligned-item-renderer iron-selector#chips > ytmusic-chip-cloud-chip-renderer:nth-child(3):last-child {
+ytmusic-browse-response ytmusic-side-aligned-item-renderer {
     display: none !important;
 }
 

@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Clean YouTube Music
 // @namespace    https://github.com/geragarazagh/userscripts
-// @version      1.2.2
+// @version      1.3.0
 // @description  Opens YouTube Music on Library, without recommendations, mixes and downloads.
 // @author       Herman Harazha
 // @license      MIT
