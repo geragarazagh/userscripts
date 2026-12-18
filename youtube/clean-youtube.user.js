@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Clean YouTube
 // @namespace    https://github.com/geragarazagh/userscripts
-// @version      1.4.0
+// @version      1.4.1
 // @description  Strips recommendations, Shorts, promos, notifications, Subscribe and Dislike from YouTube, desktop and mobile.
 // @author       Herman Harazha
 // @license      MIT
@@ -79,6 +79,12 @@ ytd-popup-container tp-yt-iron-dropdown:has(yt-icon > span.yt-icon-shape:empty) 
 ytd-watch-flexy #columns,
 ytd-watch-grid #columns {
     overflow-x: clip !important;
+}
+
+/* Give the playlist panel breathing room when moved under the player into #below */
+ytd-watch-flexy #below > ytd-playlist-panel-renderer:not([hidden]) {
+    margin-top: 12px !important;
+    margin-bottom: 12px !important;
 }
 
 ytd-popup-container ytd-multi-page-menu-renderer {
@@ -762,6 +768,17 @@ ytm-settings > :not(button.setting-generic-category:has(path[d^="M20 2H8a2 2 0 0
         navigator.share({ title: (title || '').trim() || undefined, url: 'https://youtu.be/' + id }).catch(() => {});
     }, true);
 
+    // Desktop watch page: move the active playlist panel out of #secondary into #below (right under the player,
+    // matching YouTube's own single-column layout at narrow widths) so #secondary collapses and #primary centers cleanly.
+    function movePlaylistBelow() {
+        if (location.hostname !== 'www.youtube.com') return;
+        const pl = document.querySelector('ytd-watch-flexy #secondary #playlist');
+        const below = document.querySelector('ytd-watch-flexy #below');
+        if (!pl || !below || pl.parentNode === below) return;
+        below.insertBefore(pl, below.firstChild);
+        requestAnimationFrame(() => window.dispatchEvent(new Event('resize')));
+    }
+
     // Mobile home: the search field stands in the bar itself, so the bar's magnifier goes; where YouTube draws no such field (it
     // does when watch history is off), the magnifier stays.
     function markHomeSearch() {
@@ -770,6 +787,7 @@ ytm-settings > :not(button.setting-generic-category:has(path[d^="M20 2H8a2 2 0 0
         document.documentElement.toggleAttribute('data-gh-yt-home-search', location.pathname === '/' && (!feed || !!field));
     }
     if (location.hostname === 'm.youtube.com') markHomeSearch();
+    window.addEventListener('yt-navigate-finish', movePlaylistBelow, true);
 
     // The panel's input is rewritten as soon as it shows the link too, so what he sees is what he copies; one check per
     // frame at most, since YouTube mutates its DOM constantly.
@@ -781,6 +799,7 @@ ytm-settings > :not(button.setting-generic-category:has(path[d^="M20 2H8a2 2 0 0
             cleanQueued = false;
             cleanShareInput();
             hideShortsChips();
+            movePlaylistBelow();
             if (location.hostname === 'm.youtube.com') markHomeSearch();
         });
     }).observe(document.documentElement, { childList: true, subtree: true });
