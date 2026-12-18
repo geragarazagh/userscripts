@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Clean YouTube
 // @namespace    https://github.com/geragarazagh/userscripts
-// @version      1.4.1
+// @version      1.4.2
 // @description  Strips recommendations, Shorts, promos, notifications, Subscribe and Dislike from YouTube, desktop and mobile.
 // @author       Herman Harazha
 // @license      MIT
@@ -478,6 +478,7 @@ yt-flexible-actions-view-model button-view-model:has(path[d^="M12 23c6.075 0 11-
 yt-flexible-actions-view-model:has(path[d^="M15.293 3.293"]) button-view-model:has(path[d^="M12 3a1 1 0 00-1 1v7H4"]),
 yt-list-item-view-model:has(a[href*="studio.youtube.com"]),
 yt-list-item-view-model:has(a[href="/feed/history"]),
+yt-list-item-view-model:has(a[href="/feed/playlists"]),
 yt-list-item-view-model:has(path[d^="M12 2a1 1 0 00-1 1v11.586"]),
 yt-list-item-view-model:has(path[d^="M9 2a5 5 0 100 10A5"]),
 yt-list-item-view-model:has(path[d^="m4 2.999-.146."]),
