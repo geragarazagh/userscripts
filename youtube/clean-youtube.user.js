@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Clean YouTube
 // @namespace    https://github.com/geragarazagh/userscripts
-// @version      1.4.2
+// @version      1.4.3
 // @description  Strips recommendations, Shorts, promos, notifications, Subscribe and Dislike from YouTube, desktop and mobile.
 // @author       Herman Harazha
 // @license      MIT
@@ -75,6 +75,15 @@ ytd-popup-container tp-yt-iron-dropdown:has(yt-icon > span.yt-icon-shape:empty) 
 }
 
 /* ── Layout adjustments ──────────────────────────────────────────────────── */
+ytd-app {
+    --ytd-mini-guide-width: 0px !important;
+}
+
+/* Remove hardcoded 72px mini-guide offset on fixed playlist headers once the mini-guide is hidden */
+ytd-browse[page-subtype="playlist"][mini-guide-visible] ytd-playlist-header-renderer {
+    left: 0 !important;
+}
+
 /* Clip Ambient Mode (#cinematics, scaled 1.5x) at the viewport edge once #secondary is hidden and #primary widens */
 ytd-watch-flexy #columns,
 ytd-watch-grid #columns {
@@ -371,8 +380,8 @@ a[href*="mweb_to_native"] {
     display: none !important;
 }
 
-/* ── Desktop sidebar & mini-guide (keep only You and YouTube Music; mini-guide keeps only You) ───────── */
-ytd-mini-guide-entry-renderer:not(:has(a[href="/feed/you"])),
+/* ── Desktop sidebar & mini-guide (hide mini-guide; keep only You and YouTube Music) ───────── */
+ytd-mini-guide-renderer,
 ytd-guide-renderer #footer,
 ytd-guide-section-renderer:not(:has(a[href="/feed/you"], a[href^="https://music.youtube.com"])),
 ytd-guide-section-renderer > #items > ytd-guide-entry-renderer:not(:has(a[href="/feed/you"], a[href^="https://music.youtube.com"])),
