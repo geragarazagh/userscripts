@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Clean YouTube
 // @namespace    https://github.com/geragarazagh/userscripts
-// @version      1.5.0
+// @version      1.5.1
 // @description  Strips recommendations, Shorts, promos, notifications, Subscribe and Dislike from YouTube, desktop and mobile.
 // @author       Herman Harazha
 // @license      MIT
@@ -154,40 +154,20 @@ yt-searchbox.ytSearchboxComponentMweb .ytSearchboxComponentSearchButton {
     margin-right: 12px !important;
 }
 
-/* Mobile search (2026-12-16): on the home page YouTube's own search field, which it draws under a large logo in the middle of
-   the page, stands in the top bar instead, edge to edge, without the logo, «What's new» and microphone. It has the place and
-   height of the field YouTube opens on a tap, so nothing jumps. The bar's magnifier is hidden there (attribute set by the
-   script below) and stays on every other page. */
-ytm-search-bar-entry-point-view-model .search-bar-entry-point-top-image,
+/* Mobile home: YouTube's own block in the middle of the page, its logo with the search field under it, without «What's new»
+   and the microphone; the field keeps the width it had between them. The bar's magnifier is hidden there (attribute set by
+   the script below) and stays on every other page. */
 ytm-search-bar-entry-point-view-model .search-bar-entry-point-more-drawer-button,
 ytm-search-bar-entry-point-view-model .search-bar-entry-point-voice-search-button,
-html[data-gh-yt-home-search] .mobile-topbar-header:not([data-mode="searching"]) .topbar-button-search-button,
-html:has(.mobile-topbar-header[data-mode="searching"]) ytm-search-bar-entry-point-view-model {
+html[data-gh-yt-home-search] .mobile-topbar-header:not([data-mode="searching"]) .topbar-button-search-button {
     display: none !important;
 }
 ytm-search-bar-entry-point-view-model .search-bar-entry-point-buttons {
-    position: fixed !important;
-    z-index: 4;
-    top: 8px;
-    left: 136px;
-    right: 12px;
-    width: auto !important;
-    max-width: none !important;
-    margin: 0 !important;
-    padding: 0 !important;
+    justify-content: center !important;
 }
 ytm-search-bar-entry-point-view-model .search-bar-entry-point-primary-button {
     box-sizing: border-box !important;
-    flex: 1 1 auto !important;
-    height: 32px !important;
-    max-width: none !important;
-    margin: 0 !important;
-    padding: 0 12px !important;
-}
-ytm-search-bar-entry-point-view-model .search-bar-entry-point-text {
-    margin: 0 !important;
-    padding: 0 !important;
-    font-size: 15px !important;
+    flex: 0 1 calc(100% - 96px) !important;
 }
 .mobile-topbar-header[data-mode="search"] .search-bar,
 .mobile-topbar-header .mobile-topbar-title {
@@ -818,7 +798,7 @@ ytm-settings > :not(button.setting-generic-category:has(path[d^="M20 2H8a2 2 0 0
         requestAnimationFrame(() => window.dispatchEvent(new Event('resize')));
     }
 
-    // Mobile home: the search field stands in the bar itself, so the bar's magnifier goes; where YouTube draws no such field (it
+    // Mobile home: the search field stands in the page itself, so the bar's magnifier goes; where YouTube draws no such field (it
     // does when watch history is off), the magnifier stays.
     function markHomeSearch() {
         const feed = document.querySelector('.tab-content[tab-identifier="FEwhat_to_watch"]');
