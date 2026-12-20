@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Clean YouTube
 // @namespace    https://github.com/geragarazagh/userscripts
-// @version      1.4.3
+// @version      1.5.0
 // @description  Strips recommendations, Shorts, promos, notifications, Subscribe and Dislike from YouTube, desktop and mobile.
 // @author       Herman Harazha
 // @license      MIT
@@ -90,6 +90,13 @@ ytd-watch-grid #columns {
     overflow-x: clip !important;
 }
 
+/* YouTube keeps #columns at least as wide as player + right column. The right column is hidden here, so at 150 % zoom
+   the page scrolled sideways for an empty place (2026-12-20). */
+ytd-watch-flexy #columns,
+ytd-watch-flexy #primary {
+    min-width: 0 !important;
+}
+
 /* Give the playlist panel breathing room when moved under the player into #below */
 ytd-watch-flexy #below > ytd-playlist-panel-renderer:not([hidden]) {
     margin-top: 12px !important;
@@ -162,7 +169,7 @@ ytm-search-bar-entry-point-view-model .search-bar-entry-point-buttons {
     position: fixed !important;
     z-index: 4;
     top: 8px;
-    left: 12px;
+    left: 136px;
     right: 12px;
     width: auto !important;
     max-width: none !important;
@@ -359,10 +366,15 @@ yt-page-header-view-model:has(a[href="/premium_benefits"]) yt-flexible-actions-v
     }
 }
 
-/* ── No logo anywhere (his word 2026-12-14): desktop masthead + drawer header, mobile top bar ── */
-ytd-topbar-logo-renderer,
-ytm-mobile-topbar-renderer ytm-home-logo {
-    display: none !important;
+/* ── Mobile logo: a real link laid over YouTube's button, so a long press offers a new tab ── */
+ytm-home-logo {
+    position: relative;
+}
+ytm-home-logo > a[data-gh-yt-logo] {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    pointer-events: auto; /* the bar turns them off for its direct children */
 }
 
 /* ── Header, search & top bar ────────────────────────────────────────────── */
@@ -380,21 +392,32 @@ a[href*="mweb_to_native"] {
     display: none !important;
 }
 
-/* ── Desktop sidebar & mini-guide (hide mini-guide; keep only You and YouTube Music) ───────── */
+/* ── Desktop sidebar: Watch later, Liked videos, YouTube Music, flat. Signed out there is no Watch later: «You» stays ── */
 ytd-mini-guide-renderer,
 ytd-guide-renderer #footer,
-ytd-guide-section-renderer:not(:has(a[href="/feed/you"], a[href^="https://music.youtube.com"])),
+ytd-guide-section-renderer:not(:has(a[href="/feed/you"], a[href="/playlist?list=WL"], a[href^="https://music.youtube.com"])),
 ytd-guide-section-renderer > #items > ytd-guide-entry-renderer:not(:has(a[href="/feed/you"], a[href^="https://music.youtube.com"])),
 ytd-guide-collapsible-section-entry-renderer:not(:has(a[href="/feed/you"], a[href^="https://music.youtube.com"])),
-ytd-guide-collapsible-section-entry-renderer:has(a[href="/feed/you"]) #expander-collapser-button,
-ytd-guide-collapsible-section-entry-renderer:has(a[href="/feed/you"]) #section-items-wrapper,
-ytd-guide-collapsible-section-entry-renderer:has(a[href^="https://music.youtube.com"]) #header,
-ytd-guide-collapsible-section-entry-renderer:has(a[href^="https://music.youtube.com"]) #section-items > ytd-guide-entry-renderer:not(:has(a[href^="https://music.youtube.com"])) {
+ytd-guide-collapsible-section-entry-renderer #expander-collapser-button,
+ytd-guide-collapsible-section-entry-renderer:has(a[href="/playlist?list=WL"], a[href^="https://music.youtube.com"]) > #header,
+ytd-guide-collapsible-section-entry-renderer #section-items > ytd-guide-downloads-entry-renderer,
+ytd-guide-collapsible-section-entry-renderer #section-items > ytd-guide-entry-renderer:not([data-gh-yt-liked]):not(:has(a[href="/playlist?list=WL"], a[href^="https://music.youtube.com"])) {
     display: none !important;
 }
 
-/* Keep YouTube Music always visible as a flat item directly under You (even when «More» is collapsed) */
-ytd-guide-collapsible-section-entry-renderer:has(a[href^="https://music.youtube.com"]) #section-items-wrapper {
+/* On home the sidebar opens by itself when it is not docked (script below): no dimming, the page under it stays usable */
+html[data-gh-yt-home] tp-yt-app-drawer#guide:not([persistent]) {
+    pointer-events: none !important;
+}
+html[data-gh-yt-home] tp-yt-app-drawer#guide:not([persistent]) > * {
+    pointer-events: auto;
+}
+html[data-gh-yt-home] tp-yt-app-drawer#guide:not([persistent]) > #scrim {
+    display: none !important;
+}
+
+/* Both groups stay open, whatever state YouTube remembers for them */
+ytd-guide-collapsible-section-entry-renderer:has(a[href="/playlist?list=WL"], a[href^="https://music.youtube.com"]) #section-items-wrapper {
     display: block !important;
     height: auto !important;
     max-height: none !important;
@@ -403,20 +426,26 @@ ytd-guide-collapsible-section-entry-renderer:has(a[href^="https://music.youtube.
     visibility: visible !important;
 }
 
-ytd-guide-collapsible-section-entry-renderer:has(a[href^="https://music.youtube.com"]) #section-items {
+ytd-guide-collapsible-section-entry-renderer:has(a[href="/playlist?list=WL"], a[href^="https://music.youtube.com"]) #section-items {
+    display: flex !important;
+    flex-direction: column !important;
     margin-left: 0 !important;
     padding-left: 0 !important;
     border-left: none !important;
 }
 
-ytd-guide-collapsible-section-entry-renderer:has(a[href^="https://music.youtube.com"]) #section-items > ytd-guide-entry-renderer:has(a[href^="https://music.youtube.com"]) {
+ytd-guide-collapsible-section-entry-renderer #section-items > ytd-guide-entry-renderer {
     opacity: 1 !important;
     visibility: visible !important;
     pointer-events: auto !important;
 }
 
-ytd-guide-collapsible-section-entry-renderer:has(a[href^="https://music.youtube.com"]) #section-items::before,
-ytd-guide-collapsible-section-entry-renderer:has(a[href^="https://music.youtube.com"]) #section-items > ytd-guide-entry-renderer::before {
+ytd-guide-entry-renderer[data-gh-yt-liked] {
+    order: 1;
+}
+
+ytd-guide-collapsible-section-entry-renderer #section-items::before,
+ytd-guide-collapsible-section-entry-renderer #section-items > ytd-guide-entry-renderer::before {
     display: none !important;
 }
 
@@ -799,6 +828,68 @@ ytm-settings > :not(button.setting-generic-category:has(path[d^="M20 2H8a2 2 0 0
     if (location.hostname === 'm.youtube.com') markHomeSearch();
     window.addEventListener('yt-navigate-finish', movePlaylistBelow, true);
 
+    // Desktop sidebar: YouTube no longer lists «Liked videos» there, so its «Playlists» row becomes that row: own label,
+    // icon and address. YouTube's click handler would still open Playlists, so it is kept from seeing the click and the
+    // browser follows the link itself (a Cmd-click opens a tab as usual).
+    const LIKED_URL = '/playlist?list=LL';
+    const LIKED_LABELS = { uk: 'Відео, які сподобалися', ru: 'Понравившиеся', en: 'Liked videos' };
+    const LIKED_ICON = 'M9.221 1.795a1 1 0 011.109-.656l1.04.173a4 4 0 013.252 4.784L14 9h4.061a3.664 3.664 0 013.576 2.868A3.68 3.68 0 0121 14.85l.02.087A3.815 3.815 0 0120 18.5v.043l-.01.227a2.82 2.82 0 01-.135.663A3.749 3.749 0 0116.28 22H10l-.64-.041a9.02 9.02 0 01-2.9-.785l-.45-.209A1 1 0 005.59 21H3a1 1 0 01-1-1v-9a1 1 0 011-1h3.5a1 1 0 00.83-.44z';
+
+    function makeLikedEntry() {
+        if (location.hostname !== 'www.youtube.com') return;
+        const onLiked = location.pathname + location.search === LIKED_URL;
+        for (const link of document.querySelectorAll('ytd-guide-collapsible-section-entry-renderer #section-items a[href="/feed/playlists"], [data-gh-yt-liked] a')) {
+            const entry = link.closest('ytd-guide-entry-renderer');
+            const label = LIKED_LABELS[document.documentElement.lang.slice(0, 2)] || LIKED_LABELS.en;
+            const text = link.querySelector('yt-formatted-string');
+            const path = link.querySelector('yt-icon path');
+            if (!entry || !text) continue;
+            if (!entry.hasAttribute('data-gh-yt-liked')) entry.setAttribute('data-gh-yt-liked', '');
+            if (link.getAttribute('href') !== LIKED_URL) link.setAttribute('href', LIKED_URL);
+            if (link.title !== label) link.title = label;
+            if (text.textContent !== label) text.textContent = label;
+            if (path && path.getAttribute('d') !== LIKED_ICON) path.setAttribute('d', LIKED_ICON);
+            if (entry.hasAttribute('active') !== onLiked) entry.toggleAttribute('active', onLiked);
+        }
+    }
+    window.addEventListener('click', (event) => {
+        if (event.target instanceof Element && event.target.closest('[data-gh-yt-liked] a')) event.stopImmediatePropagation();
+    }, true);
+
+    // Desktop home in a narrow window or at 150 % zoom: YouTube keeps the sidebar behind the menu button there, and home
+    // without its feed would be blank. It is opened once per visit to home, without the dimming (CSS above), so home looks
+    // the same at every zoom; the menu button still closes it.
+    // Waits for yt-navigate-finish: YouTube itself closes the sidebar while moving between pages.
+    function openHomeGuide() {
+        if (location.hostname !== 'www.youtube.com') return;
+        const onHome = location.pathname === '/';
+        document.documentElement.toggleAttribute('data-gh-yt-home', onHome);
+        if (!onHome) return;
+        const drawer = document.querySelector('ytd-app tp-yt-app-drawer#guide');
+        const button = document.querySelector('ytd-masthead #guide-button button');
+        if (drawer && button && !drawer.hasAttribute('persistent') && !drawer.hasAttribute('opened')) button.click();
+    }
+    window.addEventListener('yt-navigate-start', () => document.documentElement.removeAttribute('data-gh-yt-home'), true);
+    window.addEventListener('yt-navigate-finish', () => setTimeout(openHomeGuide, 0), true);
+
+    // Mobile: YouTube's logo is a button, and Safari offers «Open in New Tab» only on links.
+    function linkMobileLogo() {
+        const logo = document.querySelector('ytm-home-logo');
+        if (!logo || logo.querySelector('a[data-gh-yt-logo]')) return;
+        const link = document.createElement('a');
+        link.href = '/';
+        link.setAttribute('data-gh-yt-logo', '');
+        link.setAttribute('aria-label', 'YouTube');
+        link.addEventListener('click', (event) => {
+            const button = logo.querySelector('button');
+            if (!button || event.metaKey || event.ctrlKey || event.shiftKey) return;
+            event.preventDefault();
+            event.stopPropagation();
+            button.click();
+        });
+        logo.appendChild(link);
+    }
+
     // The panel's input is rewritten as soon as it shows the link too, so what he sees is what he copies; one check per
     // frame at most, since YouTube mutates its DOM constantly.
     let cleanQueued = false;
@@ -810,7 +901,11 @@ ytm-settings > :not(button.setting-generic-category:has(path[d^="M20 2H8a2 2 0 0
             cleanShareInput();
             hideShortsChips();
             movePlaylistBelow();
-            if (location.hostname === 'm.youtube.com') markHomeSearch();
+            makeLikedEntry();
+            if (location.hostname === 'm.youtube.com') {
+                markHomeSearch();
+                linkMobileLogo();
+            }
         });
     }).observe(document.documentElement, { childList: true, subtree: true });
 })();
