@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Clean YouTube
 // @namespace    https://github.com/geragarazagh/userscripts
-// @version      1.5.2
+// @version      1.5.3
 // @description  Strips recommendations, Shorts, promos, notifications, Subscribe and Dislike from YouTube, desktop and mobile.
 // @author       Herman Harazha
 // @license      MIT
@@ -405,7 +405,16 @@ ytd-guide-collapsible-section-entry-renderer #section-items > ytd-guide-entry-re
     display: none !important;
 }
 
-/* On home the sidebar opens by itself when it is not docked (script below): no dimming, the page under it stays usable */
+/* On home the sidebar is always shown (no menu button, no slide-in, no dimming) at every zoom */
+html[data-gh-yt-home] ytd-masthead #guide-button,
+html[data-gh-yt-home] tp-yt-app-drawer#guide #header #guide-button {
+    display: none !important;
+}
+/* Keep 1ms instead of transition:none so YouTube's transitionend handler still fires and stamps ytd-guide-renderer */
+html[data-gh-yt-home] tp-yt-app-drawer#guide,
+html[data-gh-yt-home] tp-yt-app-drawer#guide #contentContainer {
+    transition-duration: 1ms !important;
+}
 html[data-gh-yt-home] tp-yt-app-drawer#guide:not([persistent]) {
     pointer-events: none !important;
 }
@@ -414,6 +423,15 @@ html[data-gh-yt-home] tp-yt-app-drawer#guide:not([persistent]) > * {
 }
 html[data-gh-yt-home] tp-yt-app-drawer#guide:not([persistent]) > #scrim {
     display: none !important;
+}
+
+/* Suppress mini-guide morph animation (naked icons flashing without labels) when collapsing the persistent sidebar.
+   Keep a 1ms duration instead of transition:none so YouTube's transitionend handler still fires and removes [opened]. */
+tp-yt-app-drawer#guide[mini-guide-transition-enabled][persistent] #guide-content.ytd-app {
+    transition-duration: 1ms !important;
+}
+tp-yt-app-drawer#guide[mini-guide-transition="collapse"] #contentContainer {
+    visibility: hidden !important;
 }
 
 /* Both groups stay open, whatever state YouTube remembers for them */
@@ -856,21 +874,42 @@ ytm-settings > :not(button.setting-generic-category:has(path[d^="M20 2H8a2 2 0 0
         if (event.target instanceof Element && event.target.closest('[data-gh-yt-liked] a')) event.stopImmediatePropagation();
     }, true);
 
-    // Desktop home in a narrow window or at 150 % zoom: YouTube keeps the sidebar behind the menu button there, and home
-    // without its feed would be blank. It is opened once per visit to home, without the dimming (CSS above), so home looks
-    // the same at every zoom; the menu button still closes it.
-    // Waits for yt-navigate-finish: YouTube itself closes the sidebar while moving between pages.
-    function openHomeGuide() {
+    // Desktop home: always show the 3 sidebar links at every zoom (both persistent 100 % and overlay 150 %) with no menu
+    // button and no slide-in animation (CSS above). Opening works via YouTube's own toggle so lazy-loaded guide items render.
+    let homeGuideTimer = 0;
+    function syncHomeGuide(retries = 0) {
         if (location.hostname !== 'www.youtube.com') return;
         const onHome = location.pathname === '/';
         document.documentElement.toggleAttribute('data-gh-yt-home', onHome);
         if (!onHome) return;
         const drawer = document.querySelector('ytd-app tp-yt-app-drawer#guide');
         const button = document.querySelector('ytd-masthead #guide-button button');
-        if (drawer && button && !drawer.hasAttribute('persistent') && !drawer.hasAttribute('opened')) button.click();
+        if (drawer && button && !drawer.hasAttribute('opened')) {
+            button.click();
+        }
+        // YouTube can close the drawer right after navigation/Back; re-check briefly until it stays open.
+        if (retries > 0) {
+            clearTimeout(homeGuideTimer);
+            homeGuideTimer = setTimeout(() => syncHomeGuide(retries - 1), 200);
+        }
     }
-    window.addEventListener('yt-navigate-start', () => document.documentElement.removeAttribute('data-gh-yt-home'), true);
-    window.addEventListener('yt-navigate-finish', () => setTimeout(openHomeGuide, 0), true);
+    if (location.hostname === 'www.youtube.com' && location.pathname === '/') {
+        document.documentElement.setAttribute('data-gh-yt-home', '');
+    }
+    window.addEventListener('yt-navigate-start', (event) => {
+        if (location.hostname !== 'www.youtube.com') return;
+        clearTimeout(homeGuideTimer);
+        const nextUrl = event && event.detail && event.detail.url;
+        if (nextUrl === '/') return;
+        document.documentElement.removeAttribute('data-gh-yt-home');
+        const drawer = document.querySelector('ytd-app tp-yt-app-drawer#guide');
+        const button = document.querySelector('ytd-masthead #guide-button button');
+        if (drawer && button && !drawer.hasAttribute('persistent') && drawer.hasAttribute('opened')) {
+            button.click();
+        }
+    }, true);
+    window.addEventListener('yt-navigate-finish', () => syncHomeGuide(5), true);
+    window.addEventListener('popstate', () => syncHomeGuide(5), true);
 
     // Mobile: YouTube's logo is a button, and Safari offers «Open in New Tab» only on links.
     function linkMobileLogo() {
