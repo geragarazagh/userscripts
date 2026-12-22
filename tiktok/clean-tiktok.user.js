@@ -27,14 +27,14 @@
     const STYLE_ID = 'gh-clean-tiktok-style';
 
     const CSS = `
-/* ── Desktop left sidebar: keep Logo, Search, For You, Following, Upload, Profile, More, Following accounts ── */
+/* ── Desktop left sidebar: keep Search, For You, Following, Upload, Profile, More, Following accounts ── */
 [data-gh-tt-hide="1"],
-[class*="DivMainNavContainer"] > div:has([data-e2e="nav-explore"]),
-[class*="DivMainNavContainer"] > div:has([data-e2e="nav-friends"]),
-[class*="DivMainNavContainer"] > div:has([data-e2e="nav-short-drama"]),
-[class*="DivMainNavContainer"] > div:has([data-e2e="nav-live"]),
-[class*="DivMainNavContainer"] > div:has([data-e2e="nav-messages"]),
-[class*="DivMainNavContainer"] > div:has([data-e2e="nav-activity"]),
+[class*="DivMainNavContainer"] > div:has([data-e2e="nav-explore"]):not(:has([data-e2e="nav-foryou"])),
+[class*="DivMainNavContainer"] > div:has([data-e2e="nav-friends"]):not(:has([data-e2e="nav-foryou"])),
+[class*="DivMainNavContainer"] > div:has([data-e2e="nav-short-drama"]):not(:has([data-e2e="nav-foryou"])),
+[class*="DivMainNavContainer"] > div:has([data-e2e="nav-live"]):not(:has([data-e2e="nav-foryou"])),
+[class*="DivMainNavContainer"] > div:has([data-e2e="nav-messages"]):not(:has([data-e2e="nav-foryou"])),
+[class*="DivMainNavContainer"] > div:has([data-e2e="nav-activity"]):not(:has([data-e2e="nav-foryou"])),
 [data-e2e="nav-explore"],
 [data-e2e="nav-friends"],
 [data-e2e="nav-short-drama"],
@@ -144,9 +144,11 @@ footer[class*="FooterContainer"] {
         const nav = document.querySelector('[class*="DivMainNavContainer"]');
         if (!nav) return;
         for (const child of nav.children) {
-            if (child.getAttribute('data-gh-tt-hide') === '1') continue;
-            if (child.querySelector(HIDE_NAV_E2E)) {
-                child.setAttribute('data-gh-tt-hide', '1');
+            // Judged anew each time: TikTok may put another item into the same node; one that holds For You is no item.
+            const hide = child.querySelector(HIDE_NAV_E2E) && !child.querySelector('[data-e2e="nav-foryou"]');
+            if (!!hide !== (child.getAttribute('data-gh-tt-hide') === '1')) {
+                if (hide) child.setAttribute('data-gh-tt-hide', '1');
+                else child.removeAttribute('data-gh-tt-hide');
             }
         }
     }
