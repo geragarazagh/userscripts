@@ -2,7 +2,7 @@
 // @name         Clean TikTok
 // @namespace    https://github.com/geragarazagh/userscripts
 // @version      1.1.2
-// @description  Cuts TikTok down to For You, Following, search and profiles: no Messages, Activity, LIVE, shop, badges or Open-in-App nags.
+// @description  Cuts TikTok down to For You, Following, search and profiles: no Messages, Activity or LIVE tabs, badges or Open-in-App nags.
 // @author       Herman Harazha
 // @license      MIT
 // @match        https://www.tiktok.com/*
