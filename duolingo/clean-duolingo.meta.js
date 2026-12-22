@@ -2,7 +2,7 @@
 // @name         Clean Duolingo
 // @namespace    https://github.com/geragarazagh/userscripts
 // @version      1.2.1
-// @description  Leaves Duolingo only the learning path and lessons: no sidebars, leagues, quests, promos or celebrations.
+// @description  Leaves Duolingo only the learning path and lessons: no sidebars, leagues, quests or promos, and the screens after a lesson are pressed through.
 // @author       Herman Harazha
 // @license      MIT
 // @match        https://www.duolingo.com/*
