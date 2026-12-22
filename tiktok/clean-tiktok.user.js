@@ -164,25 +164,16 @@ footer[class*="FooterContainer"] {
 
     tick();
 
-    const observer = new MutationObserver(() => {
-        tick();
-    });
-    if (document.documentElement) {
-        observer.observe(document.documentElement, { childList: true, subtree: true });
-    }
+    // Once a frame at most, before it is painted: TikTok changes its page all the time.
+    let queued = false;
+    new MutationObserver(() => {
+        if (queued) return;
+        queued = true;
+        requestAnimationFrame(() => {
+            queued = false;
+            tick();
+        });
+    }).observe(document.documentElement, { childList: true, subtree: true });
     document.addEventListener('DOMContentLoaded', tick, { once: true });
     window.addEventListener('popstate', tick);
-
-    const origPush = history.pushState;
-    history.pushState = function (...args) {
-        const ret = origPush.apply(this, args);
-        tick();
-        return ret;
-    };
-    const origReplace = history.replaceState;
-    history.replaceState = function (...args) {
-        const ret = origReplace.apply(this, args);
-        tick();
-        return ret;
-    };
 })();
