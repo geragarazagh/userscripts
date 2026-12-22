@@ -392,7 +392,7 @@ ytm-home-logo > a[data-gh-yt-logo] {
 .gsst_b,
 .ytSearchboxComponentYtdTextInputAssistantWrapper,
 ytd-notification-topbar-button-renderer,
-ytd-masthead #end #buttons > ytd-button-renderer,
+ytd-masthead #end #buttons > ytd-button-renderer:not(:has(a[href*="accounts.google.com"])), /* Sign in stays */
 yt-searchbox [client-ve-type="307188"],
 yt-searchbox:has(input[name="search_query"]:placeholder-shown) .ytSearchboxComponentSuggestionsContainer,
 .ytSearchboxComponentVoiceSearchWrapper,
