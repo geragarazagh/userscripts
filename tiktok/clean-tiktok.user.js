@@ -128,16 +128,23 @@ footer[class*="FooterContainer"] {
         }
     }
 
-    let switchedOn = '';
+    let tried = { path: '', times: 0, at: 0 };
     function maybeSwitchToComments() {
-        if (!/\/@[^/]+\/(video|photo)\/\d+/.test(location.pathname)) return;
-        if (switchedOn === location.pathname) return; // once for each video
+        if (!/\/@[^/]+\/(video|photo)\/\d+/.test(location.pathname)) {
+            tried.path = '';
+            return;
+        }
         const related = document.querySelector('[class*="DivRelatedTabContainer"]');
         if (!related) return;
         const tabs = document.querySelectorAll('[class*="RightPanelHeader"] button');
         if (tabs.length >= 2) {
-            switchedOn = location.pathname;
+            // Three times at most for each opening of a video, half a second apart: a press may come before TikTok listens.
+            if (tried.path !== location.pathname) tried = { path: location.pathname, times: 0, at: 0 };
+            if (tried.times >= 3 || Date.now() - tried.at < 500) return;
+            tried.times += 1;
+            tried.at = Date.now();
             tabs[0].click();
+            setTimeout(tick, 600);
         }
     }
 
@@ -173,7 +180,7 @@ footer[class*="FooterContainer"] {
             queued = false;
             tick();
         });
-    }).observe(document.documentElement, { childList: true, subtree: true });
+    }).observe(document, { childList: true, subtree: true });
     document.addEventListener('DOMContentLoaded', tick, { once: true });
     window.addEventListener('popstate', tick);
 })();
