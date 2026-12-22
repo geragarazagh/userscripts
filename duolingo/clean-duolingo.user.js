@@ -176,10 +176,12 @@ html[${SKIPPING_ATTR}] #overlays {
         }, delay);
     }
 
+    // A button that stays after three presses (offline, a slow answer) is left alone.
+    const presses = new WeakMap();
     function findDismissButton() {
         for (const sel of DISMISS_SELECTORS) {
             const btn = document.querySelector(sel);
-            if (isClickableButton(btn)) return btn;
+            if (isClickableButton(btn) && (presses.get(btn) || 0) < 3) return btn;
         }
         // Mobile web «use the app» sheet: press its «continue in the browser» button (the button beside the app link),
         // so the site records the choice; CSS already keeps the sheet out of sight.
@@ -240,7 +242,7 @@ html[${SKIPPING_ATTR}] #overlays {
         // 1. Always dismiss unambiguous promo / nag buttons (Super, Practice Hub, Notifications, Avatars)
         const dismissBtn = findDismissButton();
         if (dismissBtn) {
-            safeClick(dismissBtn);
+            if (safeClick(dismissBtn)) presses.set(dismissBtn, (presses.get(dismissBtn) || 0) + 1);
             return;
         }
 
