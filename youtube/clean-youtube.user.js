@@ -353,7 +353,7 @@ yt-compactify-video-action-bar-view-model button-view-model:has(path[d^="M1 12c6
 }
 
 /* Mobile: a silent autoplay is stopped (script below), so «Turn on sound» would only cover the first frame */
-#movie_player .ytp-unmute {
+ytm-app #movie_player .ytp-unmute {
     display: none !important;
 }
 
