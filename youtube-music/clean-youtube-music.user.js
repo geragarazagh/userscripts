@@ -30,17 +30,18 @@
     const isHomePath = (pathname) => pathname === '/' || pathname === '';
 
     // Cold-load redirect before any Home DOM or hero glow paints.
-    // Sent back to / a third time within ten seconds (signed out, say): the page is left as YouTube Music gives it.
+    // Sent back to / a fourth time within ten seconds (signed out, say): the page is left as YouTube Music gives it.
     let sentBack = false;
-    if (isHomePath(location.pathname)) {
+    function tooOften() {
         try {
             const KEY = 'gh-ytm-redirects';
             const recent = JSON.parse(sessionStorage.getItem(KEY) || '[]').filter((t) => Date.now() - t < 10000);
-            sentBack = recent.length >= 2;
+            sentBack = recent.length >= 3;
             sessionStorage.setItem(KEY, JSON.stringify([...recent, Date.now()]));
         } catch (_) {}
+        return sentBack;
     }
-    if (isHomePath(location.pathname) && !sentBack) {
+    if (isHomePath(location.pathname) && !tooOften()) {
         if (document.documentElement) {
             document.documentElement.dataset.ghYtmHome = '1';
         }
@@ -173,6 +174,7 @@ ytmusic-multi-page-menu-renderer ytd-compact-link-renderer:has(path[d^="M20 2H4a
 `;
 
     function ensureStyle() {
+        if (sentBack) return;
         let style = document.getElementById(STYLE_ID);
         if (!style) {
             style = document.createElement('style');
@@ -196,6 +198,12 @@ ytmusic-multi-page-menu-renderer ytd-compact-link-renderer:has(path[d^="M20 2H4a
             } finally {
                 setTimeout(() => { redirecting = false; }, 150);
             }
+            return;
+        }
+        if (tooOften()) {
+            const style = document.getElementById(STYLE_ID);
+            if (style) style.remove();
+            delete document.documentElement.dataset.ghYtmHome;
             return;
         }
         redirecting = true;
