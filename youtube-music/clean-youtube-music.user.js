@@ -30,7 +30,17 @@
     const isHomePath = (pathname) => pathname === '/' || pathname === '';
 
     // Cold-load redirect before any Home DOM or hero glow paints.
+    // Sent back to / a third time within ten seconds (signed out, say): the page is left as YouTube Music gives it.
+    let sentBack = false;
     if (isHomePath(location.pathname)) {
+        try {
+            const KEY = 'gh-ytm-redirects';
+            const recent = JSON.parse(sessionStorage.getItem(KEY) || '[]').filter((t) => Date.now() - t < 10000);
+            sentBack = recent.length >= 2;
+            sessionStorage.setItem(KEY, JSON.stringify([...recent, Date.now()]));
+        } catch (_) {}
+    }
+    if (isHomePath(location.pathname) && !sentBack) {
         if (document.documentElement) {
             document.documentElement.dataset.ghYtmHome = '1';
         }
@@ -197,6 +207,7 @@ ytmusic-multi-page-menu-renderer ytd-compact-link-renderer:has(path[d^="M20 2H4a
     }
 
     function syncHomeState() {
+        if (sentBack) return;
         if (isHomePath(location.pathname)) {
             if (document.documentElement) {
                 document.documentElement.dataset.ghYtmHome = '1';
