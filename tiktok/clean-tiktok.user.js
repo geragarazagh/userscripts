@@ -67,7 +67,7 @@
 }
 
 /* ── CapCut ad pill under videos edited in CapCut (link to capcut.com) ───── */
-a[href*="capcut.com"] {
+a[href*="capcut.com"]:not([data-e2e="user-link"]) {
     display: none !important;
 }
 
@@ -92,7 +92,7 @@ a[href*="capcut.com"] {
 }
 
 /* ── Search page: remove LIVE section ────────────────────────────────────── */
-[data-e2e="search_top-item-list"]:has([data-e2e="browse-live-player"]),
+[data-e2e="search_top-item-list"]:has([data-e2e="browse-live-player"]):not(:has(a[href*="/video/"])),
 [data-e2e="browse-live-player"] {
     display: none !important;
 }
