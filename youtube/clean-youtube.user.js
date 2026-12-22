@@ -689,6 +689,7 @@ ytm-settings > :not(button.setting-generic-category:has(path[d^="M20 2H8a2 2 0 0
         if (event.code !== 'Space' && event.key !== ' ') return false;
         if (event.ctrlKey || event.altKey || event.metaKey || event.shiftKey) return false;
         if (isEditableOrControl(getDeepActiveElement())) return false;
+        if (!/^\/(watch|live\/)/.test(location.pathname)) return false; // a channel's trailer: Space scrolls the page
         return getActivePlayerVideo() !== null;
     }
 
