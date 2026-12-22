@@ -43,8 +43,8 @@
 
 /* ── Mobile web: bottom tab bar and the «use the app» sheet (a portal outside #root, its link goes to adj.st) ─ */
 nav:has(> div > a[href="/learn"]),
-body > div:has(a[href*="adj.st"]),
-[data-test="drawer-backdrop"] {
+body > div:not(#root):has(a[href*="adj.st"]),
+body:has(> div:not(#root) a[href*="adj.st"]) [data-test="drawer-backdrop"] {
     display: none !important;
 }
 
@@ -183,7 +183,7 @@ html[${SKIPPING_ATTR}] #overlays {
         }
         // Mobile web «use the app» sheet: press its «continue in the browser» button (the button beside the app link),
         // so the site records the choice; CSS already keeps the sheet out of sight.
-        const appLink = document.querySelector('a[href*="adj.st"]');
+        const appLink = document.querySelector('body > div:not(#root) a[href*="adj.st"]');
         const stay = appLink && appLink.parentElement && appLink.parentElement.querySelector('button');
         if (stay && !stay.hasAttribute('data-gh-duo-pressed')) {
             return stay; // pressed once per sheet (safeClick marks it): it is hidden, so «clickable» cannot tell
