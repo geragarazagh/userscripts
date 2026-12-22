@@ -176,12 +176,13 @@ html[${SKIPPING_ATTR}] #overlays {
         }, delay);
     }
 
-    // A button that stays after three presses (offline, a slow answer) is left alone.
+    // A button that stays (offline, a slow answer) is pressed three times at once, then every two seconds, ten times in all.
     const presses = new WeakMap();
+    const pressesOf = (btn) => presses.get(btn) || { times: 0, at: 0 };
     function findDismissButton() {
         for (const sel of DISMISS_SELECTORS) {
             const btn = document.querySelector(sel);
-            if (isClickableButton(btn) && (presses.get(btn) || 0) < 3) return btn;
+            if (isClickableButton(btn) && pressesOf(btn).times < 10) return btn;
         }
         // Mobile web «use the app» sheet: press its «continue in the browser» button (the button beside the app link),
         // so the site records the choice; CSS already keeps the sheet out of sight.
@@ -194,7 +195,7 @@ html[${SKIPPING_ATTR}] #overlays {
     }
 
     function isKeepEndSlide() {
-        // An offer to buy is never answered: its main button may be the purchase
+        // An offer to buy is never accepted: its main button may be the purchase
         if (document.querySelector('[data-test="plus-offer-button"], [data-test="plus-plans"]')) return true;
         for (const sel of KEEP_END_SLIDE_SELECTORS) {
             if (document.querySelector(sel)) return true;
@@ -244,7 +245,12 @@ html[${SKIPPING_ATTR}] #overlays {
         // 1. Always dismiss unambiguous promo / nag buttons (Super, Practice Hub, Notifications, Avatars)
         const dismissBtn = findDismissButton();
         if (dismissBtn) {
-            if (safeClick(dismissBtn)) presses.set(dismissBtn, (presses.get(dismissBtn) || 0) + 1);
+            const was = pressesOf(dismissBtn);
+            if (was.times >= 3 && Date.now() - was.at < 2000) {
+                scheduleRecheck(2000);
+            } else if (safeClick(dismissBtn)) {
+                presses.set(dismissBtn, { times: was.times + 1, at: Date.now() });
+            }
             return;
         }
 
