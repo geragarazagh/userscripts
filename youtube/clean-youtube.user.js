@@ -942,6 +942,17 @@ ytm-settings > :not(button.setting-generic-category:has(path[d^="M20 2H8a2 2 0 0
     window.addEventListener('yt-navigate-finish', () => syncHomeGuide(5), true);
     window.addEventListener('popstate', () => syncHomeGuide(5), true);
 
+    // Autoplay is off: its switch and countdown are hidden above, so a next video could start with nothing to stop it.
+    // YouTube's own switch is pressed, once per page; it keeps the choice itself.
+    let autoplayTurnedOff = '';
+    function turnAutoplayOff() {
+        if (autoplayTurnedOff === location.href) return;
+        const on = document.querySelector('.ytp-autonav-toggle-button[aria-checked="true"], .ytm-autonav-toggle-button-container[aria-pressed="true"], .ytm-autonav-toggle-button-container [aria-pressed="true"]');
+        if (!on) return;
+        autoplayTurnedOff = location.href;
+        (on.closest('button') || on).click();
+    }
+
     // Mobile: YouTube's logo is a button, and Safari offers «Open in New Tab» only on links.
     function linkMobileLogo() {
         const logo = document.querySelector('ytm-home-logo');
@@ -972,6 +983,7 @@ ytm-settings > :not(button.setting-generic-category:has(path[d^="M20 2H8a2 2 0 0
             hideShortsChips();
             movePlaylistBelow();
             makeLikedEntry();
+            turnAutoplayOff();
             if (location.hostname === 'm.youtube.com') {
                 markHomeSearch();
                 linkMobileLogo();
