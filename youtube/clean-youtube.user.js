@@ -947,13 +947,25 @@ ytm-settings > :not(button.setting-generic-category:has(path[d^="M20 2H8a2 2 0 0
 
     // Autoplay is off: its switch and countdown are hidden above, so a next video could start with nothing to stop it.
     // YouTube's own switch is pressed, once per page; it keeps the choice itself.
+    // Until the player knows the person's choice the switch is drawn as on, without a label (about a second, measured
+    // 2026-12-22): so it is pressed only if it has its label and is still on a second and a half later.
+    const AUTOPLAY_ON = '.ytp-autonav-toggle-button[aria-checked="true"], .ytm-autonav-toggle-button-container[aria-pressed="true"], .ytm-autonav-toggle-button-container [aria-pressed="true"]';
     let autoplayTurnedOff = '';
+    let autoplayTimer = 0;
+    function autoplaySwitchedOn() {
+        const on = document.querySelector(AUTOPLAY_ON);
+        const button = on && (on.closest('button') || on);
+        return button && button.getAttribute('aria-label') ? button : null;
+    }
     function turnAutoplayOff() {
-        if (autoplayTurnedOff === location.href) return;
-        const on = document.querySelector('.ytp-autonav-toggle-button[aria-checked="true"], .ytm-autonav-toggle-button-container[aria-pressed="true"], .ytm-autonav-toggle-button-container [aria-pressed="true"]');
-        if (!on) return;
-        autoplayTurnedOff = location.href;
-        (on.closest('button') || on).click();
+        if (autoplayTimer || autoplayTurnedOff === location.href || !autoplaySwitchedOn()) return;
+        autoplayTimer = setTimeout(() => {
+            autoplayTimer = 0;
+            const button = autoplaySwitchedOn();
+            if (!button) return;
+            autoplayTurnedOff = location.href;
+            button.click();
+        }, 1500);
     }
 
     // Mobile: YouTube's logo is a button, and Safari offers «Open in New Tab» only on links.
