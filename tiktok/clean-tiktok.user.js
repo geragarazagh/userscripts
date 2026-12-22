@@ -128,12 +128,15 @@ footer[class*="FooterContainer"] {
         }
     }
 
+    let switchedOn = '';
     function maybeSwitchToComments() {
         if (!/\/@[^/]+\/(video|photo)\/\d+/.test(location.pathname)) return;
+        if (switchedOn === location.pathname) return; // once for each video
         const related = document.querySelector('[class*="DivRelatedTabContainer"]');
         if (!related) return;
         const tabs = document.querySelectorAll('[class*="RightPanelHeader"] button');
         if (tabs.length >= 2) {
+            switchedOn = location.pathname;
             tabs[0].click();
         }
     }
