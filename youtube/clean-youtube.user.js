@@ -683,6 +683,7 @@ ytm-settings > :not(button.setting-generic-category:has(path[d^="M20 2H8a2 2 0 0
             const player = target.closest('#movie_player, .html5-video-player');
             if (!player) return;
             if (target.closest(PLAYER_CONTROL_SELECTOR)) return;
+            if (player.classList.contains('ytp-webgl-spherical')) return; // a 360° video is turned by dragging the picture
 
             const openPopup = player.querySelector('.ytp-settings-menu, .ytp-contextmenu');
             if (openPopup && openPopup.offsetWidth > 0) return;
