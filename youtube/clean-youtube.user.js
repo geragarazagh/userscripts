@@ -26,6 +26,16 @@
 
     const STYLE_ID = 'gh-clean-youtube-style';
 
+    // A Shorts link opens as an ordinary video: the player, no endless feed.
+    function leaveShorts() {
+        const m = location.pathname.match(/^\/shorts\/([\w-]{11})/);
+        if (m) location.replace('/watch?v=' + m[1]);
+        return !!m;
+    }
+    if (leaveShorts()) return;
+    window.addEventListener('yt-navigate-finish', leaveShorts, true);
+    window.addEventListener('popstate', leaveShorts, true);
+
     const CSS = `
 /* ── Cold-load dark background, skeletons & avatar loading flash ─────────── */
 @media (prefers-color-scheme: dark) {
