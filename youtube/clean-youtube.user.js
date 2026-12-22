@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Clean YouTube
 // @namespace    https://github.com/geragarazagh/userscripts
-// @version      1.5.3
+// @version      1.5.4
 // @description  Strips recommendations, Shorts, promos, notifications, Subscribe and Dislike from YouTube, desktop and mobile.
 // @author       Herman Harazha
 // @license      MIT
@@ -405,24 +405,44 @@ ytd-guide-collapsible-section-entry-renderer #section-items > ytd-guide-entry-re
     display: none !important;
 }
 
-/* On home the sidebar is always shown (no menu button, no slide-in, no dimming) at every zoom */
+/* On home the sidebar is always shown (no menu button, no slide-in, no dimming) at every zoom.
+   Below 1313px (e.g. 150% zoom on a 1728pt Mac), YouTube switches #guide to an overlay drawer (top:-120px, z-index:2030)
+   with a duplicate logo in #header that painted over the masthead and clipped the left edge of the search box.
+   Docking the overlay drawer below the 56px masthead (matching [persistent]) removes the overlap and duplicate logo. */
 html[data-gh-yt-home] ytd-masthead #guide-button,
+html[data-gh-yt-home] ytd-masthead.shell #menu-icon,
 html[data-gh-yt-home] tp-yt-app-drawer#guide #header #guide-button {
     display: none !important;
 }
 /* Keep 1ms instead of transition:none so YouTube's transitionend handler still fires and stamps ytd-guide-renderer */
 html[data-gh-yt-home] tp-yt-app-drawer#guide,
-html[data-gh-yt-home] tp-yt-app-drawer#guide #contentContainer {
+html[data-gh-yt-home] tp-yt-app-drawer#guide #contentContainer,
+html[data-gh-yt-home-closing] tp-yt-app-drawer#guide:not([persistent]),
+html[data-gh-yt-home-closing] tp-yt-app-drawer#guide:not([persistent]) #contentContainer {
     transition-duration: 1ms !important;
 }
 html[data-gh-yt-home] tp-yt-app-drawer#guide:not([persistent]) {
+    top: 56px !important;
+    width: var(--app-drawer-width, 240px) !important;
+    z-index: 2019 !important;
     pointer-events: none !important;
+}
+html[data-gh-yt-home] tp-yt-app-drawer#guide:not([persistent]) #contentContainer {
+    top: 0 !important;
+    padding-top: 0 !important;
+}
+html[data-gh-yt-home] tp-yt-app-drawer#guide:not([persistent]) #header {
+    display: none !important;
 }
 html[data-gh-yt-home] tp-yt-app-drawer#guide:not([persistent]) > * {
     pointer-events: auto;
 }
-html[data-gh-yt-home] tp-yt-app-drawer#guide:not([persistent]) > #scrim {
+html[data-gh-yt-home] tp-yt-app-drawer#guide:not([persistent]) > #scrim,
+html[data-gh-yt-home-closing] tp-yt-app-drawer#guide:not([persistent]) > #scrim {
     display: none !important;
+}
+html[data-gh-yt-home-closing] tp-yt-app-drawer#guide:not([persistent]) #contentContainer {
+    visibility: hidden !important;
 }
 
 /* Suppress mini-guide morph animation (naked icons flashing without labels) when collapsing the persistent sidebar.
@@ -877,8 +897,11 @@ ytm-settings > :not(button.setting-generic-category:has(path[d^="M20 2H8a2 2 0 0
     // Desktop home: always show the 3 sidebar links at every zoom (both persistent 100 % and overlay 150 %) with no menu
     // button and no slide-in animation (CSS above). Opening works via YouTube's own toggle so lazy-loaded guide items render.
     let homeGuideTimer = 0;
+    let homeGuideCloseTimer = 0;
     function syncHomeGuide(retries = 0) {
         if (location.hostname !== 'www.youtube.com') return;
+        clearTimeout(homeGuideCloseTimer);
+        document.documentElement.removeAttribute('data-gh-yt-home-closing');
         const onHome = location.pathname === '/';
         document.documentElement.toggleAttribute('data-gh-yt-home', onHome);
         if (!onHome) return;
@@ -901,10 +924,18 @@ ytm-settings > :not(button.setting-generic-category:has(path[d^="M20 2H8a2 2 0 0
         clearTimeout(homeGuideTimer);
         const nextUrl = event && event.detail && event.detail.url;
         if (nextUrl === '/') return;
-        document.documentElement.removeAttribute('data-gh-yt-home');
         const drawer = document.querySelector('ytd-app tp-yt-app-drawer#guide');
         const button = document.querySelector('ytd-masthead #guide-button button');
-        if (drawer && button && !drawer.hasAttribute('persistent') && drawer.hasAttribute('opened')) {
+        const closingOverlay = drawer && button && !drawer.hasAttribute('persistent') && drawer.hasAttribute('opened');
+        if (closingOverlay) {
+            document.documentElement.setAttribute('data-gh-yt-home-closing', '');
+            clearTimeout(homeGuideCloseTimer);
+            homeGuideCloseTimer = setTimeout(() => {
+                document.documentElement.removeAttribute('data-gh-yt-home-closing');
+            }, 80); // > 1ms transition so YouTube clears [opened] while the drawer stays invisible
+        }
+        document.documentElement.removeAttribute('data-gh-yt-home');
+        if (closingOverlay) {
             button.click();
         }
     }, true);
