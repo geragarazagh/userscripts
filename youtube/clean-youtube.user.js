@@ -244,15 +244,6 @@ player-fullscreen-controls [class*="more-videos" i],
     display: none !important;
 }
 
-/* Tube Cleaner overlay: hide Audio, Theater, SB badge and Quality selector (SponsorBlock keeps skipping silently) */
-.wblock-tc-audio-button,
-.wblock-tc-theater-button,
-.wblock-tc-sponsor-button,
-.wblock-tc-quality-button,
-.wblock-tc-quality-menu {
-    display: none !important;
-}
-
 /* ── Player overlays, endscreen & extra gear items ───────────────────────── */
 #movie_player :is(.html5-endscreen, .ytp-fullscreen-grid),
 .html5-endscreen,
