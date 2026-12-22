@@ -29,7 +29,8 @@
     // A Shorts link opens as an ordinary video: the player, no endless feed.
     function leaveShorts() {
         const m = location.pathname.match(/^\/shorts\/([\w-]{11})/);
-        if (m) location.replace('/watch?v=' + m[1]);
+        const t = new URLSearchParams(location.search).get('t');
+        if (m) location.replace('/watch?v=' + m[1] + (t ? '&t=' + encodeURIComponent(t) : ''));
         return !!m;
     }
     if (leaveShorts()) return;
@@ -994,6 +995,7 @@ ytm-settings > :not(button.setting-generic-category:has(path[d^="M20 2H8a2 2 0 0
         cleanQueued = true;
         requestAnimationFrame(() => {
             cleanQueued = false;
+            if (leaveShorts()) return; // the mobile site sends no event of its own for a move inside it
             cleanShareInput();
             hideShortsChips();
             movePlaylistBelow();
