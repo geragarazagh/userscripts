@@ -194,6 +194,8 @@ html[${SKIPPING_ATTR}] #overlays {
     }
 
     function isKeepEndSlide() {
+        // An offer to buy is never answered: its main button may be the purchase
+        if (document.querySelector('[data-test="plus-offer-button"], [data-test="plus-plans"]')) return true;
         for (const sel of KEEP_END_SLIDE_SELECTORS) {
             if (document.querySelector(sel)) return true;
         }
