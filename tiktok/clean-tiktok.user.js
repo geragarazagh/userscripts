@@ -54,9 +54,8 @@
     display: none !important;
 }
 
-/* ── Logo (no logos anywhere: his word 2026-12-14) and the More menu's creator / business / shop entries ──
+/* ── The More menu's creator / business / shop entries (the logo stays: a link to For You) ──
    Matched by data-e2e and link targets, not by text, so any interface language works. */
-[data-e2e="tiktok-logo"],
 [class*="LiMoreButtonContainer"]:has(a[href*="effecthouse.tiktok.com"]),
 [class*="LiMoreButtonContainer"]:has([data-e2e="live-tools"]),
 [class*="LiMoreButtonContainer"]:has(a[href*="seller-"][href*="tiktok.com"]),
