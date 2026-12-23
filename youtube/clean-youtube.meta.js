@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Clean YouTube
 // @namespace    https://github.com/geragarazagh/userscripts
-// @version      1.5.4
+// @version      1.6.0
 // @description  Strips recommendations, autoplay, Shorts, promos, notifications, Subscribe and Dislike from YouTube, desktop and mobile.
 // @author       Herman Harazha
 // @license      MIT

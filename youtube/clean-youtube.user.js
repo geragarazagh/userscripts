@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Clean YouTube
 // @namespace    https://github.com/geragarazagh/userscripts
-// @version      1.5.4
+// @version      1.6.0
 // @description  Strips recommendations, autoplay, Shorts, promos, notifications, Subscribe and Dislike from YouTube, desktop and mobile.
 // @author       Herman Harazha
 // @license      MIT
@@ -508,7 +508,7 @@ ytd-watch-metadata ytd-menu-renderer:has(#top-level-buttons-computed yt-button-v
 yt-share-panel-header-renderer #community-post,
 yt-share-target-renderer:not(:has(path[d^="m21.41,23.29l"])),
 yt-third-party-share-target-section-renderer :is(#scroll-button-back, #scroll-button-forward),
-ytd-comment-view-model #action-menu,
+ytd-comment-view-model:not([data-gh-yt-own]) #action-menu,
 ytd-comment-view-model #dislike-button,
 ytd-macro-markers-info-item-renderer #menu,
 ytd-macro-markers-list-item-renderer #share-button,
@@ -992,6 +992,24 @@ ytm-settings > :not(button.setting-generic-category:has(path[d^="M20 2H8a2 2 0 0
 
     // The panel's input is rewritten as soon as it shows the link too, so what he sees is what he copies; one check per
     // frame at most, since YouTube mutates its DOM constantly.
+    // One's own comments keep their ⋮ (Edit, Delete). They are told by the avatar: the same picture as in the top bar.
+    const avatarOf = (img) => {
+        const m = /(?:ggpht|googleusercontent)\.com\/(.+?)=/.exec((img && img.src) || '');
+        return m && !m[1].endsWith('default-user') ? m[1] : null;
+    };
+    function markOwnComments() {
+        const mine = avatarOf(document.querySelector('ytd-masthead #avatar-btn img'));
+        for (const comment of document.querySelectorAll('ytd-comment-view-model')) {
+            const own = Boolean(mine) && avatarOf(comment.querySelector('#author-thumbnail img')) === mine;
+            if (own !== comment.hasAttribute('data-gh-yt-own')) comment.toggleAttribute('data-gh-yt-own', own);
+        }
+    }
+    // An avatar gets its address late, when it scrolls into view, and that is no change of the page's elements.
+    document.addEventListener('load', (event) => {
+        const at = event.target;
+        if (at instanceof Element && at.closest('ytd-comment-view-model #author-thumbnail, ytd-masthead #avatar-btn')) markOwnComments();
+    }, true);
+
     let cleanQueued = false;
     new MutationObserver(() => {
         if (cleanQueued) return;
@@ -1004,6 +1022,7 @@ ytm-settings > :not(button.setting-generic-category:has(path[d^="M20 2H8a2 2 0 0
             movePlaylistBelow();
             makeLikedEntry();
             turnAutoplayOff();
+            markOwnComments();
             if (location.hostname === 'm.youtube.com') {
                 markHomeSearch();
                 linkMobileLogo();
