@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Clean Duolingo
 // @namespace    https://github.com/geragarazagh/userscripts
-// @version      1.2.1
+// @version      1.3.0
 // @description  Leaves Duolingo only the learning path and lessons: no sidebars, leagues, quests or promos; cheers and most end-of-lesson screens are pressed through.
 // @author       Herman Harazha
 // @license      MIT
@@ -27,8 +27,15 @@
     const SKIPPING_ATTR = 'data-gh-duo-skipping';
 
     const CSS = `
-/* ── Left navigation rail (desktop) & bottom tab bar (mobile) ────────────── */
-#root > div > div > div:has([data-test="home-nav"]):not(:has([data-test="home"])):not(:has([data-test="skill-path"])),
+/* ── Left navigation rail (desktop): only the logo stays, a link to the path, at its own place ─ */
+#root > div > div > div:has([data-test="home-nav"]):not(:has([data-test="home"])):not(:has([data-test="skill-path"])) {
+    width: auto !important;
+    height: auto !important;
+    border: 0 !important;
+    background: none !important;
+}
+
+#root > div > div > div:has([data-test="home-nav"]):not(:has([data-test="home"])):not(:has([data-test="skill-path"])) > :not(:has(> a[href="/learn"] > img)),
 #root div:has(> [data-test="home-nav"]):not(:has([data-test="home"])):not(:has([data-test="skill-path"])) {
     display: none !important;
 }
