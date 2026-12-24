@@ -609,6 +609,8 @@ ytm-settings > :not(button.setting-generic-category:has(path[d^="M20 2H8a2 2 0 0
         '.ytp-scrubber-container',
         '.ytp-progress-bar-container',
         '.ytp-volume-panel',
+        '.caption-window', // subtitles are dragged out of the way
+        'ytd-miniplayer', // and so is the small player
         'ytm-custom-control',
         'button',
         'a',
@@ -637,7 +639,8 @@ ytm-settings > :not(button.setting-generic-category:has(path[d^="M20 2H8a2 2 0 0
             tag === 'TEXTAREA' ||
             tag === 'SELECT' ||
             tag === 'BUTTON' ||
-            tag === 'A'
+            tag === 'A' ||
+            tag === 'SUMMARY'
         ) {
             return true;
         }
@@ -648,7 +651,11 @@ ytm-settings > :not(button.setting-generic-category:has(path[d^="M20 2H8a2 2 0 0
             role === 'combobox' ||
             role === 'button' ||
             role === 'slider' ||
+            role === 'link' ||
             role === 'menuitem' ||
+            role === 'menuitemradio' || // speed, quality and subtitles in the player's menu
+            role === 'menuitemcheckbox' ||
+            role === 'radio' ||
             role === 'checkbox' ||
             role === 'switch' ||
             role === 'tab' ||
@@ -948,6 +955,13 @@ ytm-settings > :not(button.setting-generic-category:has(path[d^="M20 2H8a2 2 0 0
     }, true);
     window.addEventListener('yt-navigate-finish', () => syncHomeGuide(5), true);
     window.addEventListener('popstate', () => syncHomeGuide(5), true);
+    // A zoom or a narrower window turns the sidebar into a drawer and shuts it, and its button is hidden here.
+    let homeGuideResize = 0;
+    window.addEventListener('resize', () => {
+        if (location.pathname !== '/') return;
+        clearTimeout(homeGuideResize);
+        homeGuideResize = setTimeout(() => syncHomeGuide(3), 150);
+    });
 
     // Autoplay is off: its switch and countdown are hidden above, so a next video could start with nothing to stop it.
     // YouTube's own switch is pressed, once per page; it keeps the choice itself.

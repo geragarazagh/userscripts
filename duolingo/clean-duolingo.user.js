@@ -292,21 +292,20 @@ html[${SKIPPING_ATTR}] #overlays {
 
         const nextBtn = document.querySelector('button[data-test="player-next"]');
         if (nextBtn) {
-            if (isClickableButton(nextBtn)) {
+            // Where a slide can be refused, it is refused: its main button may accept an offer nobody has read.
+            const refuse = document.querySelector('[data-test="player-skip"]');
+            if (isClickableButton(refuse)) {
+                setSkippingMask(true);
+                if (safeClick(refuse)) {
+                    endSkipCount += 1;
+                }
+            } else if (isClickableButton(nextBtn)) {
                 setSkippingMask(true);
                 if (safeClick(nextBtn)) {
                     endSkipCount += 1;
                 }
             } else if (document.querySelector('[data-test="streak-goal-option"]')) {
-                const skipBtn = document.querySelector('[data-test="player-skip"]');
-                if (isClickableButton(skipBtn)) {
-                    setSkippingMask(true);
-                    if (safeClick(skipBtn)) {
-                        endSkipCount += 1;
-                    }
-                } else {
-                    setSkippingMask(false);
-                }
+                setSkippingMask(false);
             }
             return;
         }
