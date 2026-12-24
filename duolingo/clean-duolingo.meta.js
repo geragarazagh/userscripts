@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Clean Duolingo
 // @namespace    https://github.com/geragarazagh/userscripts
-// @version      1.3.1
+// @version      1.3.2
 // @description  Leaves Duolingo only the learning path and lessons: no sidebars, leagues, quests or promos; cheers and most end-of-lesson screens are pressed through.
 // @author       Herman Harazha
 // @license      MIT
