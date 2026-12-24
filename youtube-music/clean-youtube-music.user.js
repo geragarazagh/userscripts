@@ -189,9 +189,10 @@ ytmusic-multi-page-menu-renderer ytd-compact-link-renderer:has(path[d^="M20 2H4a
     let redirecting = false;
     function goLibrary(replace) {
         if (redirecting) return;
-        // The app's own Library entry, hidden here but alive: the page stays, and the music with it. Told by its icon. A
-        // script in Safari cannot call the page's own functions (below), and a reload would stop the song.
-        const icon = document.querySelector('ytmusic-guide-entry-renderer path[d^="M19 2H5a2 2 0 00-2 2v16.887"]');
+        // The logo: the app's own Library entry, hidden here but alive, so the page stays and the music with it. Told by
+        // its icon. A script in Safari cannot call the page's own functions (below), and a reload would stop the song.
+        // Not for Home itself: there the address must be replaced, or Back would lead into Home and out again.
+        const icon = !replace && document.querySelector('ytmusic-guide-entry-renderer path[d^="M19 2H5a2 2 0 00-2 2v16.887"]');
         const entry = icon && icon.closest('tp-yt-paper-item');
         if (entry) {
             redirecting = true;
