@@ -293,7 +293,9 @@ html[${SKIPPING_ATTR}] #overlays {
         const nextBtn = document.querySelector('button[data-test="player-next"]');
         if (nextBtn) {
             // Where a slide can be refused, it is refused: its main button may accept an offer nobody has read.
-            const refuse = document.querySelector('[data-test="player-skip"]');
+            // Not with a task on the screen: there the same button skips the task.
+            const task = document.querySelector('[data-test^="challenge"], [data-test^="blame"]');
+            const refuse = !task && document.querySelector('[data-test="player-skip"]');
             if (isClickableButton(refuse)) {
                 setSkippingMask(true);
                 if (safeClick(refuse)) {
