@@ -56,13 +56,10 @@ body {
     color-scheme: dark !important;
 }
 
+/* Home is told by the address alone (syncHomeState). Page-wide :has() rules that told it by its chips made every
+   change in the page slower: Next took 1.4 s instead of 1.0 (measured 2026-12-25). */
 html[data-gh-ytm-home="1"] #browse-page,
-html[data-gh-ytm-home="1"] .immersive-background,
-#browse-page:not([hidden]) ytmusic-section-list-renderer:has(> #header > ytmusic-chip-cloud-renderer) > #contents,
-#browse-page:not([hidden]) ytmusic-section-list-renderer:has(> #header > ytmusic-chip-cloud-renderer) > #continuations,
-#browse-page:not([hidden]) ytmusic-section-list-renderer:has(> #header > ytmusic-chip-cloud-renderer) > #header > ytmusic-chip-cloud-renderer,
-ytmusic-app-layout:has(#browse-page:not([hidden]) ytmusic-section-list-renderer > #header > ytmusic-chip-cloud-renderer) > #nav-bar-background,
-ytmusic-browse-response:has(ytmusic-section-list-renderer > #header > ytmusic-chip-cloud-renderer) > #background.immersive-background {
+html[data-gh-ytm-home="1"] .immersive-background {
     display: none !important;
 }
 
