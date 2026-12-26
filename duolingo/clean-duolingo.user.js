@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Clean Duolingo
 // @namespace    https://github.com/geragarazagh/userscripts
-// @version      1.3.2
+// @version      1.3.3
 // @description  Leaves Duolingo only the learning path and lessons: no sidebars, leagues, quests or promos; cheers and most end-of-lesson screens are pressed through.
 // @author       Herman Harazha
 // @license      MIT
@@ -228,6 +228,18 @@ html[${SKIPPING_ATTR}] #overlays {
         return null;
     }
 
+    // «Prove you're a legend»: the offer after a lesson to take the same one again, harder. The lesson's own footer is
+    // hidden on it, and its «No thanks» and «Continue» carry no data-test, so they are found from the Start button, which has one.
+    // Both only close the slide; the first in the page is «No thanks», the only one on a phone.
+    function findLegendaryOfferRefusal() {
+        const start = document.querySelector('[data-test="legendary-start-button"]');
+        for (let box = start && start.parentElement; box && box !== document.body; box = box.parentElement) {
+            const btn = Array.from(box.querySelectorAll('button')).find((b) => b !== start && isClickableButton(b));
+            if (btn) return btn;
+        }
+        return null;
+    }
+
     function isMidLessonCheerleading() {
         // Only during an active lesson when no challenge, answer feedback, or skip control is shown
         if (document.querySelector('[data-test^="challenge"], [data-test^="blame"], [data-test="player-skip"]')) {
@@ -290,6 +302,15 @@ html[${SKIPPING_ATTR}] #overlays {
             return;
         }
 
+        const legendaryRefusal = findLegendaryOfferRefusal();
+        if (legendaryRefusal) {
+            setSkippingMask(true);
+            if (safeClick(legendaryRefusal)) {
+                endSkipCount += 1;
+            }
+            return;
+        }
+
         const nextBtn = document.querySelector('button[data-test="player-next"]');
         if (nextBtn) {
             // Where a slide can be refused, it is refused: its main button may accept an offer nobody has read.
@@ -325,7 +346,7 @@ html[${SKIPPING_ATTR}] #overlays {
             return;
         }
 
-        // Fallback: if neither player-next nor a known overlay is mounted (e.g. finalLevelPromotion with 2 buttons)
+        // Fallback: if neither player-next nor a known overlay is mounted (e.g. a portal with 2 buttons)
         const overlays = document.getElementById('overlays');
         if (!overlays || overlays.childElementCount === 0) {
             // Transient loading state between lesson end and first slide or redirect to /learn
